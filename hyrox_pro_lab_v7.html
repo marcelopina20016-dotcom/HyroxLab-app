@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYROX Pro Lab v7 — Marcelo Pina (Sub-1h20)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            bg: '#0b0d10',
+            card: '#141820',
+            elevated: '#1e2430',
+            borderline: '#283142',
+            hyrox: '#facc15',
+            aero: '#38bdf8',
+            ok: '#22c55e',
+            warn: '#f59e0b',
+            kb: '#a78bfa',
+            danger: '#ef4444'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #0b0d10;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-surface {
+      background-color: #141820;
+      border: 1px solid #1e2430;
+      border-radius: 1rem;
+    }
+    .elevated-surface {
+      background-color: #1e2430;
+      border: 1px solid #2c3547;
+      border-radius: 0.875rem;
+    }
+    .nav-pill-active {
+      background-color: rgba(250, 204, 21, 0.14);
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="range"].hx-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e2430;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].hx-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #facc15;
+      cursor: pointer;
+      border: 2px solid #0b0d10;
+    }
+    .toast-in { animation: toastUp 0.2s ease-out forwards; }
+    @keyframes toastUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .drawer-in { animation: drawerUp 0.2s ease-out forwards; }
+    @keyframes drawerUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-bg text-[#f1f5f9] flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-bg/95 backdrop-blur border-b border-elevated">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="switchTab('plan')">
+        <div class="w-9 h-9 rounded-xl bg-hyrox text-bg flex items-center justify-center font-black text-sm tracking-tighter shadow-lg shadow-hyrox/15">HX</div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-sm sm:text-base text-white tracking-tight">HYROX Pro Lab <span class="text-[10px] font-bold text-hyrox bg-hyrox/10 border border-hyrox/30 px-1.5 py-0.5 rounded ml-1">v7</span></div>
+          <div class="text-[11px] text-[#94a3b8] font-medium">Marcelo Pina • Sub-1h20</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5" id="desktop-nav">
+        <button data-tab="plan" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold border border-transparent text-[#94a3b8] hover:text-white hover:bg-white/5 transition-colors">Plano</button>
+        <button data-tab="races" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold border border-transparent text-[#94a3b8] hover:text-white hover:bg-white/5 transition-colors">Provas</button>
+        <button data-tab="prs" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold border border-transparent text-[#94a3b8] hover:text-white hover:bg-white/5 transition-colors">PRs & Simulador</button>
+        <button data-tab="history" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold border border-transparent text-[#94a3b8] hover:text-white hover:bg-white/5 transition-colors">Histórico</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openSledSubsModal()" title="Substitutos Sem Sled" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card border border-elevated text-xs font-semibold text-[#94a3b8] hover:text-hyrox hover:border-hyrox/40 transition-colors">
+          <span>Sem Sled</span>
+        </button>
+        <button onclick="openSettingsModal()" aria-label="Definições" class="p-2.5 rounded-xl bg-card border border-elevated text-[#94a3b8] hover:text-hyrox hover:border-hyrox/40 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <main class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-5 sm:py-6 pb-28 md:pb-12 space-y-5">
+
+    <!-- ==================== 1. PLANO ==================== -->
+    <section id="tab-plan" class="tab-section space-y-5">
+      <!-- Contadores + Progresso -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onclick="openRaceDrawer('race_aveiro')" class="card-surface p-3.5 text-left flex items-center justify-between gap-3 hover:border-warn/60 transition-colors">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-warn">B-Race • 23/01/2027</div>
+            <div class="text-sm font-bold text-white truncate">Hybrid Day Aveiro</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xl font-black text-warn tabular-nums leading-none" id="cd-aveiro">--</div>
+            <div class="text-[10px] text-[#94a3b8]">dias</div>
+          </div>
+        </button>
+
+        <button onclick="openSettingsModal()" class="card-surface p-3.5 text-left flex items-center justify-between gap-3 hover:border-hyrox/60 transition-colors">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-hyrox" id="cd-march-sub">A-Race • 13/03/2027</div>
+            <div class="text-sm font-bold text-white truncate">Pro Men Single (Sub-1h20)</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xl font-black text-hyrox tabular-nums leading-none" id="cd-march">--</div>
+            <div class="text-[10px] text-[#94a3b8]">dias</div>
+          </div>
+        </button>
+
+        <div class="card-surface p-3.5 flex flex-col justify-center gap-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[#94a3b8] font-medium">Progresso do ciclo</span>
+            <span class="font-bold text-ok tabular-nums" id="plan-progress-label">0 / 0</span>
+          </div>
+          <div class="w-full h-2 bg-elevated rounded-full overflow-hidden">
+            <div id="plan-progress-bar" class="h-full bg-ok rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero: Próximo Treino -->
+      <div id="hero-next-workout" class="card-surface p-5 border-hyrox/35 bg-gradient-to-br from-card to-[#1a1f29]"></div>
+
+      <!-- Seletor de Semanas -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white" id="selected-week-heading">Pré-S1</h2>
+            <p class="text-xs text-[#94a3b8]" id="selected-week-sub">Retoma pós-Londres</p>
+          </div>
+          <button onclick="openAddDayModal()" class="px-3.5 py-2 rounded-xl bg-elevated hover:bg-white/10 border border-elevated text-xs font-bold text-white transition-colors">
+            + Adicionar dia / sessão
+          </button>
+        </div>
+
+        <div id="week-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Barra de Modo Semanal + Personalizar Modo -->
+      <div class="card-surface p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="mode-quick-buttons"></div>
+          <button onclick="openModeModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-hyrox/15 hover:bg-hyrox/25 border border-hyrox/40 text-hyrox text-xs font-bold transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            Personalizar Modo
+            <span id="custom-mode-badge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-warn/20 text-warn text-[10px]">Personalizado</span>
+          </button>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] text-[#94a3b8]">
+            <span id="week-dist-summary">Distribuição semanal</span>
+            <span id="week-mode-scope" class="text-[10px] font-semibold uppercase tracking-wide text-hyrox"></span>
+          </div>
+          <div id="week-dist-bar" class="w-full h-2.5 bg-bg rounded-full overflow-hidden flex gap-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Grelha de Cartões de Dia -->
+      <div id="week-days-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== 2. PROVAS ==================== -->
+    <section id="tab-races" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white tracking-tight">Provas & Simulações</h2>
+          <p class="text-sm text-[#94a3b8]">Clica num cartão para ver os parciais completos, editar tempos ou registar resultados.</p>
+        </div>
+        <button onclick="openAddRaceModal()" class="px-4 py-2.5 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-bold text-sm transition-colors self-start sm:self-auto">
+          + Registar Nova Prova
+        </button>
+      </div>
+
+      <div id="races-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <div class="card-surface p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-white text-sm sm:text-base">Londres (Pro Doubles) vs. Thryv (Open Single)</h3>
+            <p class="text-xs text-[#94a3b8]">Comparação por estação (em minutos).</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-elevated p-0.5 text-[11px] font-semibold">
+            <button id="chart-thryv-est" onclick="setThryvMode('est')" class="px-2.5 py-1 rounded-md bg-hyrox text-bg">Estimativa Reconstruída</button>
+            <button id="chart-thryv-raw" onclick="setThryvMode('raw')" class="px-2.5 py-1 rounded-md text-[#94a3b8]">Valores Brutos</button>
+          </div>
+        </div>
+        <div class="h-72 relative">
+          <canvas id="chart-races-compare"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PRs & SIMULADOR ==================== -->
+    <section id="tab-prs" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white tracking-tight">PRs & Simulador Sub-1h20</h2>
+          <p class="text-sm text-[#94a3b8]">Os paces do teu plano recalculam-se automaticamente com base no PR de 10 km.</p>
+        </div>
+        <button onclick="openAddPrModal()" class="px-4 py-2.5 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-bold text-sm transition-colors self-start sm:self-auto">
+          + Atualizar / Novo PR
+        </button>
+      </div>
+
+      <!-- Alerta automático 5 km vs 10 km -->
+      <div id="pace-coherence-alert" class="hidden rounded-xl bg-warn/10 border border-warn/35 px-4 py-3 text-xs text-amber-100"></div>
+
+      <!-- Paces Dinâmicos -->
+      <div class="card-surface p-5 border-aero/30 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-aero">Paces de Treino Recalculados</div>
+            <p class="text-xs text-[#94a3b8] mt-0.5" id="pace-base-caption">Baseados no PR de 10 km: 47:00 (4:42/km)</p>
+          </div>
+          <button onclick="openAddPrModal('run_10k')" class="text-xs font-semibold text-hyrox hover:underline">Editar PR 10 km →</button>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="elevated-surface p-3.5">
+            <div class="text-[10px] font-bold text-aero uppercase">Zona 2 (Base)</div>
+            <div class="text-lg font-black text-white tabular-nums mt-1" id="pace-z2-val">5:27–5:47/km</div>
+            <div class="text-[10px] text-[#94a3b8]">+45 a +65 s/km</div>
+          </div>
+          <div class="elevated-surface p-3.5">
+            <div class="text-[10px] font-bold text-kb uppercase">Aeróbio Firme</div>
+            <div class="text-lg font-black text-white tabular-nums mt-1" id="pace-af-val">5:07–5:22/km</div>
+            <div class="text-[10px] text-[#94a3b8]">+25 a +40 s/km</div>
+          </div>
+          <div class="elevated-surface p-3.5">
+            <div class="text-[10px] font-bold text-hyrox uppercase">Limiar</div>
+            <div class="text-lg font-black text-white tabular-nums mt-1" id="pace-thr-val">4:22–4:32/km</div>
+            <div class="text-[10px] text-[#94a3b8]">-20 a -10 s/km</div>
+          </div>
+          <div class="elevated-surface p-3.5">
+            <div class="text-[10px] font-bold text-ok uppercase">Comprometido</div>
+            <div class="text-lg font-black text-white tabular-nums mt-1" id="pace-comp-val">4:42–4:57/km</div>
+            <div class="text-[10px] text-[#94a3b8]">0 a +15 s/km</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cartões de PRs -->
+      <div id="prs-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Simulador Sub-1h20 -->
+      <div class="card-surface p-5 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-elevated pb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-white">Simulador Sub-1h20 (Pro Men Single)</h3>
+            <p class="text-xs text-[#94a3b8]">Ajusta cada segmento para simular o tempo final face a 01:20:00 e Londres (01:11:47).</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="applySimPreset('realistic')" class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-white/10 text-xs font-semibold text-white">Realista</button>
+            <button onclick="applySimPreset('target')" class="px-3 py-1.5 rounded-lg bg-hyrox/15 border border-hyrox/40 text-xs font-bold text-hyrox">Repor Alvo</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
+          <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="elevated-surface p-3.5">
+              <div class="text-[10px] text-[#94a3b8] uppercase font-semibold">Total</div>
+              <div class="text-xl sm:text-2xl font-black text-white tabular-nums mt-0.5" id="sim-total">01:20:10</div>
+            </div>
+            <div class="elevated-surface p-3.5">
+              <div class="text-[10px] text-[#94a3b8] uppercase font-semibold">vs 01:20:00</div>
+              <div class="text-xl sm:text-2xl font-black tabular-nums mt-0.5" id="sim-delta">+00:10</div>
+            </div>
+            <div class="elevated-surface p-3.5">
+              <div class="text-[10px] text-[#94a3b8] uppercase font-semibold">vs Londres</div>
+              <div class="text-xl sm:text-2xl font-black text-aero tabular-nums mt-0.5" id="sim-vs-ldn">+08:23</div>
+            </div>
+            <div class="elevated-surface p-3.5">
+              <div class="text-[10px] text-[#94a3b8] uppercase font-semibold">Estações</div>
+              <div class="text-xl sm:text-2xl font-black text-hyrox tabular-nums mt-0.5" id="sim-stations">34:10</div>
+            </div>
+          </div>
+          <div class="h-40 relative">
+            <canvas id="chart-sim-donut"></canvas>
+          </div>
+        </div>
+
+        <div id="sim-sliders" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. HISTÓRICO ==================== -->
+    <section id="tab-history" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white tracking-tight">Histórico & Backup</h2>
+          <p class="text-sm text-[#94a3b8]">Registos concluídos, importação de listas antigas e backup completo JSON.</p>
+        </div>
+        <button onclick="openAddHistoryModal()" class="px-4 py-2.5 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-bold text-sm transition-colors self-start sm:self-auto">
+          + Registar treino manual
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 space-y-5">
+          <!-- Importador bruto -->
+          <div class="card-surface p-5 space-y-3">
+            <h3 class="font-bold text-white text-base">Importar Lista Bruta de Treinos (TXT / CSV / Texto)</h3>
+            <p class="text-xs text-[#94a3b8]">Cola treinos antigos (mesmo desformatados). Deteta datas e atividades automaticamente com pré-visualização.</p>
+            <textarea id="raw-import-input" rows="4" placeholder="Ex.:&#10;2026-11-12 Ginásio Deadlift 120kg 4x6&#10;05/12/2026 Corrida 10km 47:00" class="w-full bg-elevated border border-elevated rounded-xl p-3 text-xs text-white placeholder-[#94a3b8]/60 focus:outline-none focus:border-hyrox"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="previewRawImport()" class="px-4 py-2 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-bold text-xs">Pré-visualizar & Importar</button>
+              <label class="px-4 py-2 rounded-xl bg-elevated hover:bg-white/10 text-white font-semibold text-xs cursor-pointer">
+                Carregar TXT / CSV
+                <input type="file" accept=".txt,.csv" class="hidden" onchange="loadRawFile(event)" />
+              </label>
+            </div>
+            <div id="raw-preview-box" class="hidden space-y-2 pt-2 border-t border-elevated"></div>
+          </div>
+
+          <!-- Lista -->
+          <div class="card-surface p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <input id="history-search" oninput="renderHistory()" placeholder="Pesquisar no histórico..." class="bg-elevated border border-elevated rounded-xl px-3 py-2 text-xs text-white placeholder-[#94a3b8]/70 focus:outline-none focus:border-hyrox flex-1 min-w-[160px]" />
+              <select id="history-filter" onchange="renderHistory()" class="bg-elevated border border-elevated rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                <option value="Todos">Todos</option>
+                <option value="Ginásio">Ginásio</option>
+                <option value="Corrida">Corrida</option>
+                <option value="TRIB3">TRIB3</option>
+                <option value="Kickboxing">Kickboxing</option>
+                <option value="Simulação">Simulação</option>
+                <option value="Prova">Prova</option>
+                <option value="Importado">Importado</option>
+              </select>
+            </div>
+            <div id="history-items" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <div class="space-y-4 h-fit">
+          <div class="card-surface p-5 space-y-3">
+            <h3 class="font-bold text-white text-base">Backup JSON</h3>
+            <p class="text-xs text-[#94a3b8]">Inclui provas, PRs, histórico, modos personalizados, dias e exercícios editados.</p>
+            <button onclick="exportJsonBackup()" class="w-full py-2.5 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-bold text-xs">Exportar Backup JSON</button>
+            <label class="block w-full py-2.5 rounded-xl bg-elevated hover:bg-white/10 text-white font-semibold text-xs text-center cursor-pointer">
+              Importar Backup JSON
+              <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+            </label>
+            <button onclick="confirmFactoryReset(1)" class="w-full py-2.5 rounded-xl bg-danger/10 hover:bg-danger/20 border border-danger/30 text-danger font-semibold text-xs">Repor dados de fábrica</button>
+          </div>
+          <div class="card-surface p-5 space-y-1.5 text-xs text-[#94a3b8]">
+            <div class="font-bold text-white text-sm">Persistência Local</div>
+            <p>Chave ativa: <code class="text-hyrox">hyroxProLab_v7</code></p>
+            <p>Migração automática ativa de <code>v6</code>, <code>v5</code>, <code>v4</code>, <code>v3</code> e <code>v2</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== NAVEGAÇÃO MOBILE ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur border-t border-elevated px-2 py-2 grid grid-cols-4 gap-1">
+    <button data-tab="plan" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span>Plano</span>
+    </button>
+    <button data-tab="races" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z"/></svg>
+      <span>Provas</span>
+    </button>
+    <button data-tab="prs" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+      <span>PRs</span>
+    </button>
+    <button data-tab="history" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Histórico</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL / DRAWER ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modal-content" class="drawer-in w-full sm:max-w-2xl max-h-[93vh] bg-card border border-elevated rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden"></div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="fixed top-20 md:bottom-6 md:top-auto right-4 z-[80] flex flex-col gap-2 max-w-[90vw]"></div>
+
+  <script>
+    // ==================== CONSTANTES & HELPERS ====================
+    const STORAGE_KEY = "hyroxProLab_v7";
+    const LEGACY_KEYS = ["hyroxProLab_v6", "hyroxProLab_v5", "hyroxProLab_v4", "hyroxProLab_v3", "hyroxProLab_v2"];
+
+    const STATIONS = [
+      { key: "ski", label: "SkiErg 1000 m", short: "SkiErg" },
+      { key: "push", label: "Sled Push 50 m", short: "Sled Push" },
+      { key: "pull", label: "Sled Pull 50 m", short: "Sled Pull" },
+      { key: "bbj", label: "Burpee Broad Jump 80 m", short: "BBJ" },
+      { key: "row", label: "Row 1000 m", short: "Row" },
+      { key: "fc", label: "Farmers Carry 200 m", short: "Farmers" },
+      { key: "lunges", label: "Sandbag Lunges 100 m", short: "Lunges" },
+      { key: "wb", label: "Wall Balls 100 reps", short: "Wall Balls" }
+    ];
+
+    const DAY_TYPES = [
+      { key: "gym", label: "Ginásio (Força / Ergs)", short: "Ginásio", color: "#facc15", cls: "bg-hyrox/15 text-hyrox border-hyrox/30", hist: "Ginásio" },
+      { key: "run", label: "Corrida", short: "Corrida", color: "#38bdf8", cls: "bg-aero/15 text-aero border-aero/30", hist: "Corrida" },
+      { key: "trib3_cond", label: "TRIB3 — Conditioning", short: "TRIB3 Cond.", color: "#38bdf8", cls: "bg-aero/20 text-sky-200 border-aero/40", hist: "TRIB3" },
+      { key: "trib3_end", label: "TRIB3 — Endurance", short: "TRIB3 End.", color: "#38bdf8", cls: "bg-aero/20 text-sky-200 border-aero/40", hist: "TRIB3" },
+      { key: "trib3_skills", label: "TRIB3 — Skills", short: "TRIB3 Skills", color: "#38bdf8", cls: "bg-aero/20 text-sky-200 border-aero/40", hist: "TRIB3" },
+      { key: "kb", label: "Kickboxing", short: "Kickboxing", color: "#a78bfa", cls: "bg-kb/15 text-kb border-kb/35", hist: "Kickboxing" },
+      { key: "sim", label: "Simulação HYROX", short: "Simulação", color: "#facc15", cls: "bg-hyrox/20 text-yellow-200 border-hyrox/40", hist: "Simulação" },
+      { key: "away", label: "Fora de Lisboa (Colete + KB)", short: "Fora Lisboa", color: "#f59e0b", cls: "bg-warn/15 text-warn border-warn/35", hist: "Ginásio" },
+      { key: "mob", label: "Mobilidade / Recuperação", short: "Mobilidade", color: "#a78bfa", cls: "bg-kb/10 text-purple-200 border-kb/25", hist: "Ginásio" },
+      { key: "rest", label: "Descanso", short: "Descanso", color: "#64748b", cls: "bg-white/5 text-[#94a3b8] border-white/10", hist: "Ginásio" },
+      { key: "race", label: "Prova / Competição", short: "Prova", color: "#f59e0b", cls: "bg-warn/20 text-warn border-warn/50", hist: "Prova" },
+      { key: "custom", label: "Personalizado", short: "Custom", color: "#94a3b8", cls: "bg-white/10 text-white border-white/20", hist: "Ginásio" }
+    ];
+
+    const EXERCISE_LIBRARY = [
+      { name: "Pull-ups com peso", sets: "4×6", target: "+20 kg", rest: 90, tip: "Controlo total até ao queixo. Constrói força para Sled Pull e SkiErg." },
+      { name: "Flexões inclinadas com peso", sets: "4×10–12", target: "Colete/disco", rest: 75, tip: "Ângulo 30–45° replica o vetor do Sled Push e prepara ombros para Wall Balls." },
+      { name: "Box Jumps", sets: "4×5", target: "Explosivo", rest: 90, tip: "Aterrissagem controlada, longe da falha muscular." },
+      { name: "Burpees salto vertical c/ colete", sets: "4×10", target: "10 kg", rest: 75, tip: "Sobrecarga metabólica para tornar os BBJ mais económicos." },
+      { name: "Wall Balls", sets: "100 reps", target: "9 kg (25-25-20-15-15)", rest: 10, tip: "Respira no topo e evita ir à falha na 1.ª série." },
+      { name: "SkiErg", sets: "5×500 m", target: "2:12–2:18/500 m", rest: 60, tip: "Cotovelos altos e extensão forte de anca." },
+      { name: "Row", sets: "1000 m", target: "2:16–2:22/500 m", rest: 60, tip: "Cadência controlada 24–26 spm, pernas primeiro." },
+      { name: "Farmers Carry", sets: "4×100 m", target: "2×32 kg", rest: 60, tip: "Ombros para baixo, passada rápida sem pousar." },
+      { name: "Sandbag Lunges", sets: "3×40 m", target: "30 kg", rest: 75, tip: "Joelho toca ligeiramente o chão; ritmo constante." },
+      { name: "Sled Push (Opcional)", sets: "4×25 m", target: "202 kg", rest: 90, tip: "Tronco baixo, braços trancados, passos curtos.", sub: "Heavy Leg Press + Prowler/Treadmill Sled" },
+      { name: "Sled Pull (Opcional)", sets: "4×25 m", target: "153 kg", rest: 90, tip: "Puxa com pernas/anca e recua passos curtos para poupar antebraços.", sub: "Seated Cable Row pesada + Pull-ups c/ toalha" },
+      { name: "Back Squat", sets: "4×5", target: "80–85% 1RM", rest: 120, tip: "Estabilidade de core e profundidade consistente." },
+      { name: "Front Squat", sets: "4×5", target: "75–80% 1RM", rest: 120, tip: "Ótima transferência para Wall Balls." },
+      { name: "Romanian Deadlift", sets: "4×6–8", target: "Pesado controlado", rest: 90, tip: "Cadeia posterior forte para o Sled Pull." },
+      { name: "Bulgarian Split Squat", sets: "3×8/perna", target: "Halteres", rest: 75, tip: "Equilíbrio e força unilateral para Lunges." },
+      { name: "Step-ups com halteres", sets: "3×10/perna", target: "Caixa média", rest: 60, tip: "Empurra pelo calcanhar da perna da frente." },
+      { name: "KB Swings pesados", sets: "4×15", target: "24–32 kg", rest: 60, tip: "Explosão de anca, coluna neutra." },
+      { name: "Thrusters com halteres", sets: "3×15", target: "2×12–16 kg", rest: 75, tip: "Transferência direta para as Wall Balls." },
+      { name: "Burpee Broad Jump", sets: "80 m", target: "Ritmo constante", rest: 60, tip: "Salto eficiente e respiração ritmada." },
+      { name: "Corrida Limiar", sets: "6×1000 m", target: "Limiar", rest: 90, tip: "Pace uniforme da 1.ª à última repetição." },
+      { name: "Corrida Zona 2", sets: "8–12 km", target: "Zona 2", rest: 0, tip: "Esforço conversacional (RPE 4–5)." }
+    ];
+
+    const QUICK_MODES = [
+      { id: "m_5d2g", label: "5d · 2 Ginásio", counts: { gym: 2, run: 1, trib3: 1, kb: 1, sim: 0, mob: 0 }, trib3Def: "trib3_cond" },
+      { id: "m_6d3g", label: "6d · 3 Ginásio", counts: { gym: 3, run: 1, trib3: 1, kb: 1, sim: 0, mob: 0 }, trib3Def: "trib3_cond" },
+      { id: "m_6d2t", label: "6d · 2 TRIB3", counts: { gym: 2, run: 1, trib3: 2, kb: 1, sim: 0, mob: 0 }, trib3Def: "trib3_end" }
+    ];
+
+    const DAY_NAMES = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+
+    function uid(p = "id") { return p + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6); }
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+    function secToTime(sec, forceHours = false) {
+      if (sec === null || sec === undefined || isNaN(sec)) return "—";
+      const sign = sec < 0 ? "-" : "";
+      const abs = Math.max(0, Math.round(Math.abs(sec)));
+      const h = Math.floor(abs / 3600), m = Math.floor((abs % 3600) / 60), s = abs % 60;
+      const p = n => String(n).padStart(2, "0");
+      return (h > 0 || forceHours) ? `${sign}${p(h)}:${p(m)}:${p(s)}` : `${sign}${p(m)}:${p(s)}`;
+    }
+    function parseTime(str) {
+      if (typeof str === "number") return isNaN(str) ? null : str;
+      if (!str || typeof str !== "string") return null;
+      const parts = str.trim().split(":").map(Number);
+      if (parts.some(isNaN)) return null;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return null;
+    }
+    function formatPaceSec(s) { const v = Math.max(0, Math.round(s)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}/km`; }
+    function formatPaceRange(lo, hi) {
+      const f = s => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+      return `${f(lo)}–${f(hi)}/km`;
+    }
+    function getTypeMeta(key, customLabel) {
+      const t = DAY_TYPES.find(x => x.key === key) || DAY_TYPES[0];
+      if (key === "custom" && customLabel) return { ...t, label: customLabel, short: customLabel };
+      return t;
+    }
+
+    function showToast(msg, opts = {}) {
+      const c = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `toast-in flex items-center gap-3 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl ${
+        opts.type === "err" ? "bg-danger/20 border-danger/40 text-red-200" : "bg-elevated border-hyrox/50 text-white"
+      }`;
+      const span = document.createElement("span");
+      span.textContent = msg;
+      el.appendChild(span);
+      if (opts.undo) {
+        const btn = document.createElement("button");
+        btn.className = "px-2 py-0.5 rounded bg-hyrox text-bg font-extrabold text-[11px]";
+        btn.textContent = "Desfazer";
+        btn.onclick = () => { opts.undo(); el.remove(); };
+        el.appendChild(btn);
+      }
+      c.appendChild(el);
+      setTimeout(() => el.remove(), opts.undo ? 4500 : 2600);
+    }
+
+    function openModal(html, maxW = "sm:max-w-2xl") {
+      const mc = document.getElementById("modal-content");
+      mc.className = `drawer-in w-full ${maxW} max-h-[93vh] bg-card border border-elevated rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden`;
+      mc.innerHTML = html;
+      const bd = document.getElementById("modal-backdrop");
+      bd.classList.remove("hidden");
+      bd.classList.add("flex");
+    }
+    function closeModal() {
+      stopAllTimers();
+      const bd = document.getElementById("modal-backdrop");
+      bd.classList.add("hidden");
+      bd.classList.remove("flex");
+    }
+
+    // ==================== ESTADO PADRÃO & MIGRAÇÃO ====================
+    function getDefaultState() {
+      return {
+        settings: {
+          marchDate: "2027-03-13",
+          aveiroDate: "2027-01-23",
+          defaultModeId: "m_5d2g",
+          defaultCounts: { gym: 2, run: 1, trib3: 1, kb: 1, sim: 0, mob: 0 },
+          defaultTrib3Type: "trib3_cond"
+        },
+        customPresets: [], // [{ id, label, counts, trib3Def }]
+        weekModes: {},     // { weekId: { id, label, counts, trib3Def, isCustom } }
+        editedWeeks: {},   // { weekId: [dayObj, ...] } — guarda apenas semanas editadas ou geradas por modo personalizado
+        selectedWeekId: "PRE1",
+        workoutLogs: {},   // { dayId: { done, notes, sledFree, ex: { exId: { done, actual } } } }
+        races: [
+          {
+            id: "race_london", name: "HYROX Pro Men's Doubles — Londres", date: "2026-12-09", location: "ExCeL London",
+            category: "Men Pro Doubles", partner: "Ricardo Araujo", status: "Concluída",
+            totalSec: 4307, runSec: 1808, roxSec: 819,
+            splits: { ski: 262, push: 148, pull: 246, bbj: 154, row: 272, fc: 92, lunges: 228, wb: 278 },
+            notes: "Corrida total 00:30:08 (3:46/km base 8 km) + Roxzone 00:13:39 (43:47 combinados, ~5:02/km base 8,7 km). Estações 00:28:00. Gargalos: Sled Pull (04:06) e Wall Balls (04:38)."
+          },
+          {
+            id: "race_thryv", name: "Simulação Open Men Single — Thryv Lisboa", date: "2026-09-05", location: "Lisboa (Thryv)",
+            category: "Open Men Single", dorsal: "149", positions: "AG16-29 Masculino: 24.º / 18.º / 6.º (+21:34)",
+            status: "Concluída", hasAnomalies: true, totalSec: 5497, unallocatedSec: 250,
+            runsRaw: [279, 286, 385, 370, 22, 367, 361, 4],
+            splitsRaw: { ski: 291, push: 250, pull: 314, bbj: 281, row: 682, fc: 164, lunges: 340, wb: 851 },
+            runsEst: [279, 286, 385, 370, 375, 367, 361, 375],
+            splitsEst: { ski: 291, push: 250, pull: 314, bbj: 281, row: 329, fc: 164, lunges: 340, wb: 480 },
+            notes: "Soma bruta 01:27:27 (gap 04:10). Anomalias em R5/E5 (00:22+11:22 → est. ~06:15 + ~05:29) e R8/E8 (00:04+14:11 → est. ~06:15 + ~08:00). Gargalos confirmados: Sled Pull (05:14) e Wall Balls (~08:00)."
+          },
+          {
+            id: "race_open_ref", name: "HYROX Open Men's Single — Referência Anterior", date: "", location: "Referência",
+            category: "Open Men Single", status: "Concluída", totalSec: 5400, runSec: null, roxSec: null,
+            splits: { ski: null, push: null, pull: null, bbj: null, row: null, fc: null, lunges: null, wb: null },
+            notes: "Melhor referência anterior em Open Men's Single (01:30:00, editável)."
+          },
+          {
+            id: "race_aveiro", name: "Hybrid Day Aveiro — Dupla Men Pro", date: "2027-01-23", location: "Aveiro",
+            category: "Dupla Men Pro", status: "B-Race (Por realizar)", totalSec: null, runSec: null, roxSec: null,
+            splits: { ski: null, push: null, pull: null, bbj: null, row: null, fc: null, lunges: null, wb: null },
+            notes: "Prova-teste a meio do ciclo: validar arranque controlado R1–R2, Sled Pull com pernas/anca e quebras fixas nas Wall Balls."
+          },
+          {
+            id: "race_march", name: "HYROX Pro Men's Single — Março 2027", date: "2027-03-13", location: "Por definir",
+            category: "Men Pro Single", status: "A-Race (Alvo Sub-1h20)", targetSec: 4800, totalSec: null, runSec: null, roxSec: null,
+            splits: { ski: null, push: null, pull: null, bbj: null, row: null, fc: null, lunges: null, wb: null },
+            notes: "Objetivo principal: Sub-1h20 (01:20:00)."
+          }
+        ],
+        prDefs: [
+          { id: "run_5k", name: "5 km Corrida", unit: "time", km: 5, lowerBetter: true },
+          { id: "run_10k", name: "10 km Corrida", unit: "time", km: 10, lowerBetter: true },
+          { id: "str_dl", name: "Deadlift (reps)", unit: "kg", lowerBetter: false },
+          { id: "str_pu", name: "Pull-ups c/ peso", unit: "kg", lowerBetter: false, prefix: "+" },
+          { id: "body_w", name: "Peso corporal", unit: "kg", lowerBetter: false, meta: "1,76 m" }
+        ],
+        prLogs: [
+          { id: "p5k", prId: "run_5k", value: 1450, date: "2026-12-01", notes: "24:10" },
+          { id: "p10k", prId: "run_10k", value: 2820, date: "2026-11-20", notes: "47:00" },
+          { id: "pdl", prId: "str_dl", value: 120, date: "", notes: "Para reps" },
+          { id: "ppu", prId: "str_pu", value: 20, date: "", notes: "Adicional" },
+          { id: "pbw", prId: "body_w", value: 82, date: "2026-12-17", notes: "1,76 m" }
+        ],
+        simulator: {
+          runRox: 2760, // 46:00
+          ski: 275, push: 180, pull: 315, bbj: 240, row: 285, fc: 130, lunges: 295, wb: 345 // total = 4825 (01:20:25)
+        },
+        history: [
+          { id: "h_ldn", date: "2026-12-09", type: "Prova", title: "HYROX Londres — Pro Doubles", notes: "01:11:47 • Corrida 30:08 • Parceiro: Ricardo Araujo" },
+          { id: "h_thr", date: "2026-09-05", type: "Prova", title: "Thryv Lisboa — Open Men Single", notes: "01:31:37 • Gargalos: Sled Pull, Wall Balls" }
+        ]
+      };
+    }
+
+    function mergeState(src, def) {
+      const out = { ...def, ...src };
+      out.settings = { ...def.settings, ...(src.settings || {}) };
+      out.customPresets = Array.isArray(src.customPresets) ? src.customPresets : [];
+      out.weekModes = src.weekModes || {};
+      out.editedWeeks = src.editedWeeks || {};
+      out.workoutLogs = src.workoutLogs || {};
+      const rIds = new Set((src.races || []).map(r => r.id));
+      out.races = [...(src.races || []), ...def.races.filter(r => !rIds.has(r.id))];
+      const prDefIds = new Set((src.prDefs || []).map(d => d.id));
+      out.prDefs = [...(src.prDefs || []), ...def.prDefs.filter(d => !prDefIds.has(d.id))];
+      const prLogIds = new Set((src.prLogs || []).map(l => l.id));
+      out.prLogs = [...(src.prLogs || []), ...def.prLogs.filter(l => !prLogIds.has(l.id))];
+      const hIds = new Set((src.history || []).map(h => h.id));
+      out.history = [...(src.history || []), ...def.history.filter(h => !hIds.has(h.id))];
+      if (src.simulator && typeof src.simulator.runSec === "number") {
+        out.simulator = {
+          runRox: (src.simulator.runSec || 2160) + (src.simulator.roxSec || 600),
+          ski: src.simulator.ski ?? 275, push: src.simulator.push ?? 180, pull: src.simulator.pull ?? 315,
+          bbj: src.simulator.bbj ?? 240, row: src.simulator.row ?? 285, fc: src.simulator.fc ?? 130,
+          lunges: src.simulator.lunges ?? 295, wb: src.simulator.wb ?? 345
+        };
+      }
+      return out;
+    }
+
+    function loadState() {
+      const def = getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return mergeState(JSON.parse(raw), def);
+        for (const k of LEGACY_KEYS) {
+          const old = localStorage.getItem(k);
+          if (old) {
+            const migrated = mergeState(JSON.parse(old), def);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            setTimeout(() => showToast(`Dados migrados de ${k} para v7 ✓`), 400);
+            return migrated;
+          }
+        }
+      } catch (e) { console.warn(e); }
+      return def;
+    }
+
+    let state = loadState();
+    let activeTab = "plan";
+    let thryvMode = "est";
+    let charts = {};
+    let restInterval = null, restRemaining = 0, freeInterval = null, freeSeconds = 0;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { showToast("Erro ao guardar no navegador", { type: "err" }); }
+    }
+
+    // ==================== PRs & PACES ====================
+    function getBestPr(prId) {
+      const def = state.prDefs.find(d => d.id === prId);
+      const logs = state.prLogs.filter(l => l.prId === prId);
+      if (!def || !logs.length) return null;
+      return logs.reduce((b, c) => def.lowerBetter ? (c.value < b.value ? c : b) : (c.value > b.value ? c : b));
+    }
+    function getPaces() {
+      const pr10 = getBestPr("run_10k");
+      const base = pr10 ? pr10.value / 10 : 282;
+      return {
+        base,
+        baseStr: formatPaceSec(base),
+        z2: formatPaceRange(base + 45, base + 65),
+        af: formatPaceRange(base + 25, base + 40),
+        thr: formatPaceRange(base - 20, base - 10),
+        comp: formatPaceRange(base, base + 15)
+      };
+    }
+
+    // ==================== GERADOR DE SEMANAS E SESSÕES ====================
+    function getWeekMetaList() {
+      const march = new Date((state.settings.marchDate || "2027-03-13") + "T09:00:00");
+      const s1Start = new Date("2026-12-21T09:00:00");
+      const diffDays = Math.max(70, Math.ceil((march - s1Start) / 86400000));
+      const numWeeks = Math.max(12, Math.min(18, Math.ceil(diffDays / 7)));
+      const list = [{ id: "PRE1", label: "Pré-S1", dates: "17–20 dez", phase: "Retoma", phaseName: "Pré-S1 pós-Londres", rot: "Retoma", isPre: true }];
+      for (let i = 1; i <= numWeeks; i++) {
+        const st = new Date(s1Start.getTime() + (i - 1) * 7 * 86400000);
+        const en = new Date(st.getTime() + 6 * 86400000);
+        const fmt = d => d.toLocaleDateString("pt-PT", { day: "numeric", month: "short" }).replace(".", "");
+        let phase = "Fase 1", phaseName = "Base & Força", rot = i % 2 === 1 ? "Sem. A" : "Sem. B";
+        if (i === 1) { phase = "Natal"; phaseName = "Fora de Lisboa (Colete + KB)"; rot = "Viagem"; }
+        else if (i === 2) { phase = "Ano Novo"; phaseName = "Fora de Lisboa (Colete + KB)"; rot = "Viagem"; }
+        else if (i === 5) { phase = "B-Race"; phaseName = "Semana Hybrid Day Aveiro"; rot = "B-Race"; }
+        else if (i >= numWeeks - 1) { phase = "Taper"; phaseName = i === numWeeks ? "Semana de Prova ★" : "Taper (-35% vol)"; rot = "Taper"; }
+        else if (i >= 9) { phase = "Pico"; phaseName = "Pico Específico"; }
+        else if (i >= 6) { phase = "Fase 2"; phaseName = "Limiar & Densidade"; }
+        list.push({
+          id: `S${i}`, label: i === 5 ? "S5 ★" : (i === numWeeks ? `S${i} ★` : `S${i}`),
+          num: i, dates: `${fmt(st)}–${fmt(en)}`, phase, phaseName, rot,
+          isAveiro: i === 5, isTaper: i >= numWeeks - 1, isAway: i === 1 || i === 2, isRaceWeek: i === numWeeks
+        });
+      }
+      return list;
+    }
+
+    function ex(id, name, sets, target, rest, tip, sub = "") {
+      return { id, name, sets, target, rest, tip, sub };
+    }
+
+    function makeDayByType(weekMeta, dayLabel, typeKey, slotIdx, p) {
+      const id = `${weekMeta.id.toLowerCase()}_d${slotIdx}_${Math.random().toString(36).slice(2, 5)}`;
+      const isA = weekMeta.rot === "Sem. A";
+      if (typeKey === "gym") {
+        if (slotIdx % 2 === 0) {
+          return isA
+            ? { id, day: dayLabel, type: "gym", title: "Ginásio A: Inferior & Potência", dur: "65 min", goal: "Força máxima e substitutos de sleds", ex: [
+                ex(uid("e"), "Back Squat", "4×5", "80–85% 1RM", 120, "Profundidade controlada."),
+                ex(uid("e"), "Box Jumps", "4×5", "Explosivo", 90, "Aterrissagem suave."),
+                ex(uid("e"), "Step-ups com halteres", "3×10/perna", "Moderado-pesado", 60, "Transferência para Sandbag Lunges."),
+                ex(uid("e"), "Sandbag Lunges", "3×30 m", "25–30 kg", 75, "Ritmo contínuo sem pausas."),
+                ex(uid("e"), "Farmers Carry", "4×80 m", "2×32 kg", 60, "Ombros baixos, sem pousar.")
+              ]}
+            : { id, day: dayLabel, type: "gym", title: "Ginásio B: Cadeia Posterior & Estações", dur: "65 min", goal: "Força para Sled Pull e Lunges", ex: [
+                ex(uid("e"), "Romanian Deadlift", "4×6–8", "Pesado controlado", 90, "Forte na cadeia posterior."),
+                ex(uid("e"), "Bulgarian Split Squat", "3×8/perna", "Halteres", 75, "Equilíbrio e estabilidade."),
+                ex(uid("e"), "KB Swings pesados", "4×15", "28–32 kg", 60, "Explosão de anca."),
+                ex(uid("e"), "Seated Cable Row (Sub. Pull)", "4×10", "Pesada", 75, "Substituto direto do Sled Pull.", "Sled Pull 50m Pro"),
+                ex(uid("e"), "Sandbag Lunges", "3×40 m", "30 kg", 75, "Sem apoiar o saco.")
+              ]};
+        }
+        return isA
+          ? { id, day: dayLabel, type: "gym", title: "Ginásio A: Superior, Ergs & Pega", dur: "60 min", goal: "Tração dorsal e estabilidade de ombro", ex: [
+              ex(uid("e"), "Pull-ups com peso", "4×6", "+15–20 kg", 90, "Innegociável para Sled Pull e SkiErg."),
+              ex(uid("e"), "Flexões inclinadas com peso", "4×10–12", "Colete/disco", 75, "Vetor do Sled Push e ombros para Wall Balls."),
+              ex(uid("e"), "SkiErg", "5×500 m", "2:12–2:18/500 m", 60, "Anca ativa."),
+              ex(uid("e"), "Row", "2×1000 m", "2:18–2:22/500 m", 90, "Cadência estável."),
+              ex(uid("e"), "Farmers Carry", "3×100 m", "2×32 kg", 60, "Pega firme.")
+            ]}
+          : { id, day: dayLabel, type: "gym", title: "Ginásio B: Densidade, Burpees & WB", dur: "60 min", goal: "Resistência metabólica e Wall Balls", ex: [
+              ex(uid("e"), "Pull-ups com peso", "3×8", "+15 kg", 90, "Controlo total."),
+              ex(uid("e"), "Burpees salto vertical c/ colete", "4×10", "10 kg", 75, "Sobrecarga para os BBJ."),
+              ex(uid("e"), "Thrusters com halteres", "3×15", "2×14–16 kg", 75, "Transferência para Wall Balls."),
+              ex(uid("e"), "Wall Balls", "100 reps", "9 kg (25-25-20-15-15)", 10, "Pausas curtas e planeadas.")
+            ]};
+      }
+      if (typeKey === "run") {
+        const isThr = slotIdx % 2 === 0;
+        return isThr
+          ? { id, day: dayLabel, type: "run", title: "Corrida de Limiar + Wall Balls", dur: "55 min", goal: "Aumentar velocidade sustentável", ex: [
+              ex(uid("e"), "Aquecimento progressivo", "2 km", p.z2, 0, "Solta bem antes das séries."),
+              ex(uid("e"), "Corrida Limiar", "6×1000 m", p.thr, 90, "Even pacing."),
+              ex(uid("e"), "Wall Balls", "80–100 reps", "9 kg (séries de 20)", 10, "Respira no topo.")
+            ]}
+          : { id, day: dayLabel, type: "run", title: "Corrida Base (Zona 2)", dur: "55 min", goal: "Volume e eficiência aeróbia", ex: [
+              ex(uid("e"), "Corrida Zona 2", "10 km", p.z2, 0, "Esforço conversacional RPE 4–5.")
+            ]};
+      }
+      if (typeKey === "trib3_cond" || typeKey === "trib3_end" || typeKey === "trib3_skills") {
+        const meta = getTypeMeta(typeKey);
+        return { id, day: dayLabel, type: typeKey, title: `TRIB3 — ${meta.short.replace("TRIB3 ", "")}`, dur: "50 min", goal: "Aula de grupo HYROX", ex: [
+          ex(uid("e"), `Aula ${meta.label}`, "1 aula", "Ritmo controlado", 0, "Foca em transições limpas e postura.")
+        ]};
+      }
+      if (typeKey === "kb") {
+        return { id, day: dayLabel, type: "kb", title: "Kickboxing", dur: "60 min", goal: "Estímulo anaeróbio e ombros", ex: [
+          ex(uid("e"), "Sessão habitual de Kickboxing", "60 min", "Moderado-intenso", 0, "Reduzir sparring duro na semana de prova.")
+        ]};
+      }
+      if (typeKey === "sim") {
+        return { id, day: dayLabel, type: "sim", title: "Simulação Comprometida", dur: "65 min", goal: "Corrida sob fadiga + estações", ex: [
+          ex(uid("e"), "5× Corrida 1000 m", "5 rondas", p.comp, 0, "Even pacing R1–R5 (sem quebra R2→R3)."),
+          ex(uid("e"), "Estações Pro", "1/ronda", "Pull / BBJ / Row / Lunges / WB", 0, "Transição imediata.")
+        ]};
+      }
+      if (typeKey === "mob") {
+        return { id, day: dayLabel, type: "mob", title: "Mobilidade & Recuperação", dur: "30 min", goal: "Anca, ombros e tornozelos", ex: [
+          ex(uid("e"), "Mobilidade torácica e anca", "20 min", "Leve", 0, "Sem fadiga."),
+          ex(uid("e"), "Core leve / Alongamentos", "10 min", "RPE 2", 0, "Recuperação ativa.")
+        ]};
+      }
+      return { id, day: dayLabel, type: "rest", title: "Descanso Total", dur: "—", goal: "Recuperação completa", ex: [] };
+    }
+
+    function generateDaysFromCounts(weekMeta, counts, trib3Def = "trib3_cond") {
+      const p = getPaces();
+      const queue = [];
+      for (let i = 0; i < (counts.gym || 0); i++) queue.push("gym");
+      for (let i = 0; i < (counts.sim || 0); i++) queue.push("sim");
+      for (let i = 0; i < (counts.run || 0); i++) queue.push("run");
+      for (let i = 0; i < (counts.trib3 || 0); i++) queue.push(trib3Def);
+      for (let i = 0; i < (counts.kb || 0); i++) queue.push("kb");
+      for (let i = 0; i < (counts.mob || 0); i++) queue.push("mob");
+
+      // Ordenar para evitar colar dois treinos de ginásio/simulação seguidos quando possível
+      const slots = [[], [], [], [], [], [], []];
+      const heavy = queue.filter(t => t === "gym" || t === "sim");
+      const others = queue.filter(t => t !== "gym" && t !== "sim");
+      const heavyOrder = [0, 3, 5, 1, 4, 2, 6];
+      heavy.forEach((t, i) => slots[heavyOrder[i % 7]].push(t));
+      const otherOrder = [1, 2, 4, 6, 0, 3, 5];
+      let oi = 0;
+      others.forEach(t => {
+        let placed = false;
+        for (let tries = 0; tries < 7; tries++) {
+          const idx = otherOrder[(oi + tries) % 7];
+          if (slots[idx].length === 0) { slots[idx].push(t); oi = (oi + tries + 1) % 7; placed = true; break; }
+        }
+        if (!placed) { slots[otherOrder[oi % 7]].push(t); oi++; }
+      });
+
+      const days = [];
+      let slotCounter = 0;
+      slots.forEach((arr, dIdx) => {
+        const label = DAY_NAMES[dIdx];
+        if (!arr.length) {
+          days.push(makeDayByType(weekMeta, label, "rest", slotCounter++, p));
+        } else {
+          arr.forEach((tk, subIdx) => {
+            const lbl = arr.length > 1 ? `${label} (${subIdx + 1})` : label;
+            days.push(makeDayByType(weekMeta, lbl, tk, slotCounter++, p));
+          });
+        }
+      });
+      return days;
+    }
+
+    function getDefaultDaysForWeek(weekMeta) {
+      const p = getPaces();
+      if (weekMeta.isPre) {
+        return [
+          { id: "pre_d1", day: "Qui 17 dez", type: "mob", title: "Mobilidade & Recuperação", dur: "25 min", goal: "Soltar pernas e ombros pós-Londres", ex: [
+            ex("pre_d1_e1", "Mobilidade anca & tornozelo", "15 min", "Leve", 0, "Amplitude confortável."),
+            ex("pre_d1_e2", "Alongamentos cadeia posterior", "10 min", "Leve", 0, "Sem dor.")
+          ]},
+          { id: "pre_d2", day: "Sex 18 dez", type: "kb", title: "Kickboxing", dur: "60 min", goal: "Retoma anaeróbia e ombros", ex: [
+            ex("pre_d2_e1", "Aula de Kickboxing", "60 min", "Normal", 0, "Já recuperado de Londres.")
+          ]},
+          { id: "pre_d3", day: "Sáb 19 dez", type: "run", title: "Corrida Base + Strides", dur: "55 min", goal: "8–10 km em ritmo aeróbio firme + acelerações", ex: [
+            ex("pre_d3_e1", "Corrida aeróbio firme", "8–10 km", p.af, 0, "Controla respiração e cadência."),
+            ex("pre_d3_e2", "Strides (acelerações)", "4–6×80 m", "Soltas", 45, "Técnica limpa, não sprint.")
+          ]},
+          { id: "pre_d4", day: "Dom 20 dez", type: "trib3_cond", title: "TRIB3 — HYROX Conditioning", dur: "50 min", goal: "Aula de domingo", ex: [
+            ex("pre_d4_e1", "Aula TRIB3 HYROX", "50 min", "Ritmo consistente", 0, "Podes trocar Endurance / Conditioning / Skills no cartão.")
+          ]}
+        ];
+      }
+      if (weekMeta.num === 1) {
+        return [
+          { id: "s1_d1", day: "Seg 21 dez", type: "away", title: "Natal: Colete 10kg + KB", dur: "45 min", goal: "Fora de Lisboa (sem ginásio)", ex: [
+            ex("s1_d1_e1", "Bulgarian Split Squat (KB)", "4×8/perna", "1 KB", 60, "Controla descida."),
+            ex("s1_d1_e2", "Flexões inclinadas c/ colete", "4×12", "Colete 10 kg", 60, "Peito baixo."),
+            ex("s1_d1_e3", "KB Swings", "4×20", "1 KB", 60, "Explosão de anca.")
+          ]},
+          { id: "s1_d2", day: "Ter 22 dez", type: "run", title: "TESTE DE 5 KM (Rua/Passadeira)", dur: "40 min", goal: "Validar PR 5 km (alerta 5k vs 10k)", ex: [
+            ex("s1_d2_e1", "Aquecimento", "1,5 km", p.z2, 0, "Mais 3×80 m."),
+            ex("s1_d2_e2", "Teste 5 km", "5 km", "Máx. sustentável", 0, "Atualiza depois no separador PRs!")
+          ]},
+          { id: "s1_d3", day: "Qua 23 dez", type: "away", title: "Circuito Colete 10 kg", dur: "40 min", goal: "Metabólico de viagem", ex: [
+            ex("s1_d3_e1", "Burpees salto vertical c/ colete", "4×10", "10 kg", 60, "Respiração constante."),
+            ex("s1_d3_e2", "Lunges alternados c/ colete", "4×20", "10 kg", 60, "Passada firme.")
+          ]},
+          { id: "s1_d4", day: "Qui 24 dez", type: "rest", title: "Natal — Descanso", dur: "—", goal: "Recuperação", ex: [] },
+          { id: "s1_d5", day: "Sex 25 dez", type: "rest", title: "Natal — Descanso", dur: "—", goal: "Recuperação", ex: [] },
+          { id: "s1_d6", day: "Sáb 26 dez", type: "run", title: "Corrida Zona 2", dur: "50 min", goal: "Base aeróbia", ex: [
+            ex("s1_d6_e1", "Corrida contínua", "8–9 km", p.z2, 0, "RPE 4–5.")
+          ]},
+          { id: "s1_d7", day: "Dom 27 dez", type: "away", title: "KB + Core (Opcional)", dur: "30 min", goal: "Manutenção", ex: [
+            ex("s1_d7_e1", "EMOM 15 min: Swings + Push-ups", "15 rondas", "1 KB", 0, "Leve.")
+          ]}
+        ];
+      }
+      if (weekMeta.num === 2) {
+        return [
+          { id: "s2_d1", day: "Seg 28 dez", type: "away", title: "Ano Novo: Força c/ KB & Colete", dur: "45 min", goal: "Fora de Lisboa", ex: [
+            ex("s2_d1_e1", "RDL unilateral (KB)", "4×10/perna", "1 KB", 60, "Estabilidade."),
+            ex("s2_d1_e2", "Agachamento c/ colete + KB", "4×12", "10 kg + KB", 75, "Ritmo controlado."),
+            ex("s2_d1_e3", "Remada unilateral KB", "4×12/lado", "1 KB", 60, "Dorsal ativo.")
+          ]},
+          { id: "s2_d2", day: "Ter 29 dez", type: "run", title: "Limiar 6×800 m", dur: "45 min", goal: "Velocidade de base", ex: [
+            ex("s2_d2_e1", "6×800 m", "6 reps", p.thr, 75, "Passadeira 1% ou rua.")
+          ]},
+          { id: "s2_d3", day: "Qua 30 dez", type: "away", title: "Burpees + Lunges c/ colete", dur: "40 min", goal: "Densidade", ex: [
+            ex("s2_d3_e1", "Burpees salto vertical c/ colete", "5×8", "10 kg", 60, "Explosivo."),
+            ex("s2_d3_e2", "Farmers / Suitc. Carry KB", "4×60 m/lado", "1 KB", 45, "Core firme.")
+          ]},
+          { id: "s2_d4", day: "Qui 31 dez", type: "rest", title: "Ano Novo — Descanso", dur: "—", goal: "Recuperação", ex: [] },
+          { id: "s2_d5", day: "Sex 1 jan", type: "rest", title: "Ano Novo — Descanso", dur: "—", goal: "Recuperação", ex: [] },
+          { id: "s2_d6", day: "Sáb 2 jan", type: "run", title: "Corrida Zona 2", dur: "55 min", goal: "Base aeróbia", ex: [
+            ex("s2_d6_e1", "Corrida contínua", "10 km", p.z2, 0, "Fácil.")
+          ]},
+          { id: "s2_d7", day: "Dom 3 jan", type: "mob", title: "Mobilidade de regresso a Lisboa", dur: "25 min", goal: "Preparar S3", ex: [
+            ex("s2_d7_e1", "Mobilidade completa", "25 min", "Leve", 0, "Anca e ombros.")
+          ]}
+        ];
+      }
+      if (weekMeta.isAveiro) {
+        return [
+          { id: "s5_d1", day: "Seg 18 jan", type: "gym", title: "Manutenção (-30% vol)", dur: "45 min", goal: "Sem cargas máximas", ex: [
+            ex("s5_d1_e1", "Back Squat leve", "3×5", "70%", 90, "Rápido e solto."),
+            ex("s5_d1_e2", "Pull-ups leves", "3×5", "Corpo", 60, "Qualidade.")
+          ]},
+          { id: "s5_d2", day: "Ter 19 jan", type: "run", title: "Limiar Curto", dur: "40 min", goal: "Pernas frescas", ex: [
+            ex("s5_d2_e1", "4×600 m", "4 reps", p.thr, 90, "Solto.")
+          ]},
+          { id: "s5_d3", day: "Qua 20 jan", type: "kb", title: "Kickboxing Moderado", dur: "50 min", goal: "Sem fadiga excessiva", ex: [
+            ex("s5_d3_e1", "Sessão leve", "50 min", "Sem sparring", 0, "Proteger pernas.")
+          ]},
+          { id: "s5_d4", day: "Qui 21 jan", type: "mob", title: "Mobilidade & Ativação", dur: "25 min", goal: "Soltura pré-Aveiro", ex: [
+            ex("s5_d4_e1", "2×400 m soltos + Ski/Row leve", "20 min", "Leve", 0, "Sem cargas pesadas.")
+          ]},
+          { id: "s5_d5", day: "Sex 22 jan", type: "rest", title: "Véspera — Descanso", dur: "—", goal: "Hidratação e sono", ex: [] },
+          { id: "s5_d6", day: "Sáb 23 jan", type: "race", highlight: true, title: "HYBRID DAY AVEIRO ★", dur: "~70 min", goal: "B-Race: Dupla Men Pro", ex: [
+            ex("s5_d6_e1", "Tática: R1–R2 controlados", "Even pacing", p.comp, 0, "Evitar quebra R2→R3."),
+            ex("s5_d6_e2", "Sled Pull & Wall Balls", "Técnica", "Pernas/blocos fixos", 0, "Poupar antebraços.")
+          ]},
+          { id: "s5_d7", day: "Dom 24 jan", type: "rest", title: "Descanso Pós-Prova", dur: "—", goal: "Recuperação total", ex: [] }
+        ];
+      }
+      if (weekMeta.isRaceWeek) {
+        return [
+          { id: `${weekMeta.id}_d1`, day: "Seg", type: "mob", title: "Ativação Neural", dur: "25 min", goal: "Zero fadiga", ex: [
+            ex(uid("e"), "Mobilidade + saltos leves", "20 min", "Leve", 0, "Pernas frescas.")
+          ]},
+          { id: `${weekMeta.id}_d2`, day: "Ter", type: "run", title: "Toques de Ritmo", dur: "30 min", goal: "Sensação de velocidade", ex: [
+            ex(uid("e"), "4×400 m", "4 reps", p.comp, 60, "Solto.")
+          ]},
+          { id: `${weekMeta.id}_d3`, day: "Qua", type: "mob", title: "Mobilidade (sem sparring)", dur: "25 min", goal: "Soltura", ex: [
+            ex(uid("e"), "Alongamentos leves", "25 min", "RPE 2", 0, "Sem impacto.")
+          ]},
+          { id: `${weekMeta.id}_d4`, day: "Qui", type: "rest", title: "Descanso", dur: "—", goal: "Carga de hidratos", ex: [] },
+          { id: `${weekMeta.id}_d5`, day: "Sex", type: "rest", title: "Checklist Pré-Prova", dur: "—", goal: "Sono & estratégia", ex: [] },
+          { id: `${weekMeta.id}_d6`, day: "Sáb", type: "race", highlight: true, title: "HYROX PRO MEN SINGLE ★", dur: "~80 min", goal: "A-Race: Alvo Sub-1h20!", ex: [
+            ex(uid("e"), "Execução completa", "Sub-01:20:00", p.comp, 0, "Even pacing + transições rápidas.")
+          ]},
+          { id: `${weekMeta.id}_d7`, day: "Dom", type: "rest", title: "Descanso & Celebração", dur: "—", goal: "Recuperação", ex: [] }
+        ];
+      }
+      // Semanas normais S3+
+      const wm = state.weekModes[weekMeta.id];
+      const counts = wm ? wm.counts : state.settings.defaultCounts;
+      const tDef = wm ? wm.trib3Def : state.settings.defaultTrib3Type;
+      return generateDaysFromCounts(weekMeta, counts, tDef);
+    }
+
+    function getDaysForWeek(weekMeta) {
+      if (state.editedWeeks[weekMeta.id]) return state.editedWeeks[weekMeta.id];
+      return getDefaultDaysForWeek(weekMeta);
+    }
+
+    function ensureEditableWeek(weekId) {
+      if (!state.editedWeeks[weekId]) {
+        const meta = getWeekMetaList().find(w => w.id === weekId);
+        state.editedWeeks[weekId] = JSON.parse(JSON.stringify(getDefaultDaysForWeek(meta)));
+      }
+      return state.editedWeeks[weekId];
+    }
+
+    // ==================== NAVEGAÇÃO ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("nav-pill-active", b.dataset.tab === tab));
+      document.querySelectorAll(".mob-btn").forEach(b => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle("text-hyrox", on);
+        b.classList.toggle("text-[#94a3b8]", !on);
+      });
+      if (tab === "plan") renderPlanTab();
+      if (tab === "races") renderRacesTab();
+      if (tab === "prs") renderPrsTab();
+      if (tab === "history") renderHistory();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll(".nav-btn, .mob-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // ==================== RENDER: PLANO ====================
+    function selectWeek(weekId) { state.selectedWeekId = weekId; saveState(); renderPlanTab(); }
+
+    function renderPlanTab() {
+      const weeks = getWeekMetaList();
+      if (!weeks.some(w => w.id === state.selectedWeekId)) state.selectedWeekId = weeks[0].id;
+      const curMeta = weeks.find(w => w.id === state.selectedWeekId);
+      const days = getDaysForWeek(curMeta);
+
+      // Contadores
+      const now = new Date();
+      document.getElementById("cd-aveiro").textContent = Math.max(0, Math.ceil((new Date(state.settings.aveiroDate + "T09:00:00") - now) / 86400000));
+      document.getElementById("cd-march").textContent = Math.max(0, Math.ceil((new Date(state.settings.marchDate + "T09:00:00") - now) / 86400000));
+      document.getElementById("cd-march-sub").textContent = `A-Race • ${state.settings.marchDate.split("-").reverse().join("/")}`;
+
+      // Progresso global
+      let tot = 0, done = 0;
+      weeks.forEach(w => getDaysForWeek(w).forEach(d => { if (d.type !== "rest") { tot++; if (state.workoutLogs[d.id]?.done) done++; } }));
+      document.getElementById("plan-progress-label").textContent = `${done} / ${tot} treinos`;
+      document.getElementById("plan-progress-bar").style.width = `${tot ? Math.round((done / tot) * 100) : 0}%`;
+
+      // Hero próximo treino
+      const nonRest = days.filter(d => d.type !== "rest");
+      const next = nonRest.find(d => !state.workoutLogs[d.id]?.done) || nonRest[0] || days[0];
+      const nextMeta = getTypeMeta(next.type, next.customType);
+      const nextDone = !!state.workoutLogs[next.id]?.done;
+      document.getElementById("hero-next-workout").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${nextMeta.cls}">${nextDone ? "Semana concluída ✓" : "Próximo Treino"}</span>
+              <span class="text-xs text-[#94a3b8] font-medium">${curMeta.label} • ${esc(next.day)} • ${esc(next.dur)} • ${next.ex.length} exercícios</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">${esc(next.title)}</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">${esc(next.goal || "")}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openEditDayModal('${curMeta.id}', '${next.id}')" class="px-4 py-3 rounded-xl bg-elevated hover:bg-white/10 text-white font-bold text-xs transition-colors">Editar treino</button>
+            <button onclick="openGymMode('${curMeta.id}', '${next.id}')" class="px-5 py-3 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-extrabold text-xs sm:text-sm transition-colors shadow-lg shadow-hyrox/15">Abrir Modo Ginásio</button>
+          </div>
+        </div>
+      `;
+
+      // Pílulas de Semanas
+      document.getElementById("week-pills").innerHTML = weeks.map(w => {
+        const act = w.id === curMeta.id;
+        return `<button onclick="selectWeek('${w.id}')" class="shrink-0 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
+          act ? (w.isAveiro ? "bg-warn text-bg border-warn" : "bg-hyrox text-bg border-hyrox")
+              : (w.isAveiro ? "bg-warn/15 text-warn border-warn/40" : "bg-card text-[#94a3b8] border-elevated hover:border-gray-500")
+        }"><div>${w.label}</div><div class="text-[9px] font-medium ${act ? "text-bg/80" : "text-[#94a3b8]/70"}">${w.dates}</div></button>`;
+      }).join("");
+
+      document.getElementById("selected-week-heading").textContent = `${curMeta.label} — ${curMeta.dates}`;
+      document.getElementById("selected-week-sub").textContent = `${curMeta.phase}: ${curMeta.phaseName} • ${curMeta.rot}`;
+
+      // Botões rápidos de modo + Presets personalizados
+      const activeModeId = (state.weekModes[curMeta.id]?.id) || state.settings.defaultModeId;
+      const isCustom = !QUICK_MODES.some(m => m.id === activeModeId) && !state.customPresets.some(p => p.id === activeModeId);
+      const allPresets = [...QUICK_MODES, ...state.customPresets];
+      document.getElementById("mode-quick-buttons").innerHTML = allPresets.map(m => {
+        const on = m.id === activeModeId;
+        return `<button onclick="applyQuickMode('${m.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${
+          on ? "bg-hyrox text-bg border-hyrox font-bold" : "bg-elevated border-elevated text-[#94a3b8] hover:text-white"
+        }">${esc(m.label)}</button>`;
+      }).join("");
+      document.getElementById("custom-mode-badge").classList.toggle("hidden", !isCustom && !state.weekModes[curMeta.id]?.isCustom);
+
+      // Barra visual de distribuição da semana atual
+      const dist = { gym: 0, run: 0, trib3: 0, kb: 0, sim: 0, mob: 0, rest: 0 };
+      days.forEach(d => {
+        if (d.type === "gym" || d.type === "away") dist.gym++;
+        else if (d.type === "run") dist.run++;
+        else if (d.type.startsWith("trib3")) dist.trib3++;
+        else if (d.type === "kb") dist.kb++;
+        else if (d.type === "sim" || d.type === "race") dist.sim++;
+        else if (d.type === "mob") dist.mob++;
+        else dist.rest++;
+      });
+      const parts = [
+        dist.gym ? `${dist.gym} Ginásio` : "",
+        dist.run ? `${dist.run} Corrida` : "",
+        dist.trib3 ? `${dist.trib3} TRIB3` : "",
+        dist.kb ? `${dist.kb} Kickboxing` : "",
+        dist.sim ? `${dist.sim} Sim/Prova` : "",
+        dist.mob ? `${dist.mob} Mob.` : "",
+        dist.rest ? `${dist.rest} Descanso` : ""
+      ].filter(Boolean);
+      document.getElementById("week-dist-summary").textContent = parts.join(" · ");
+      document.getElementById("week-mode-scope").textContent = state.weekModes[curMeta.id] ? `Modo desta semana` : `Modo padrão`;
+      const totD = days.length || 1;
+      const seg = (n, col) => n ? `<div style="width:${(n / totD) * 100}%;background:${col}" class="h-full rounded-sm"></div>` : "";
+      document.getElementById("week-dist-bar").innerHTML =
+        seg(dist.gym, "#facc15") + seg(dist.run, "#38bdf8") + seg(dist.trib3, "#0ea5e9") +
+        seg(dist.kb, "#a78bfa") + seg(dist.sim, "#f59e0b") + seg(dist.mob, "#c4b5fd") + seg(dist.rest, "#334155");
+
+      // Grelha de Cartões de Dia
+      document.getElementById("week-days-grid").innerHTML = days.map(d => {
+        const meta = getTypeMeta(d.type, d.customType);
+        const log = state.workoutLogs[d.id] || {};
+        const exLogs = log.ex || {};
+        const exDone = d.ex.filter(e => exLogs[e.id]?.done).length;
+        const pct = d.ex.length ? Math.round((exDone / d.ex.length) * 100) : (log.done ? 100 : 0);
+        const isTrib3 = d.type.startsWith("trib3");
+        return `
+          <div class="card-surface p-4 flex flex-col justify-between gap-3 transition-all hover:border-hyrox/40 ${d.highlight ? "border-warn/60 bg-warn/5" : ""}">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${meta.cls}">${esc(meta.short)}</span>
+                  ${d.edited ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-warn/15 text-warn border border-warn/30">Editado</span>` : ""}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="openEditDayModal('${curMeta.id}', '${d.id}')" title="Editar dia" class="p-1.5 rounded-lg bg-elevated hover:bg-white/10 text-[#94a3b8] hover:text-hyrox transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  </button>
+                  <button onclick="quickToggleDay('${curMeta.id}', '${d.id}')" title="Concluir" class="w-7 h-7 rounded-lg border flex items-center justify-center transition-colors ${log.done ? "bg-ok border-ok text-bg font-black" : "border-elevated text-transparent hover:border-ok/60"}">✓</button>
+                </div>
+              </div>
+
+              <div class="cursor-pointer" onclick="openGymMode('${curMeta.id}', '${d.id}')">
+                <div class="text-[11px] text-[#94a3b8] font-medium">${esc(d.day)} • ${esc(d.dur || "—")}</div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white mt-0.5 leading-snug ${log.done ? "line-through text-[#94a3b8]" : ""}">${esc(d.title)}</h3>
+                <p class="text-xs text-[#94a3b8] mt-1 line-clamp-2">${esc(d.goal || "")}</p>
+              </div>
+
+              ${isTrib3 ? `
+                <div class="flex gap-1 pt-0.5">
+                  ${[["trib3_end", "Endurance"], ["trib3_cond", "Cond."], ["trib3_skills", "Skills"]].map(([tk, tl]) => `
+                    <button onclick="quickSwitchTrib3('${curMeta.id}', '${d.id}', '${tk}')" class="px-2 py-1 rounded-md text-[10px] font-bold transition-colors ${
+                      d.type === tk ? "bg-aero text-bg" : "bg-elevated text-[#94a3b8] hover:text-white"
+                    }">${tl}</button>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-elevated">
+              <div class="w-full h-1 bg-elevated rounded-full overflow-hidden">
+                <div class="h-full ${log.done ? "bg-ok" : "bg-hyrox"} transition-all" style="width:${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-[#94a3b8] tabular-nums">${d.ex.length ? `${exDone}/${d.ex.length} exercícios` : "Sem exercícios"}</span>
+                <button onclick="openGymMode('${curMeta.id}', '${d.id}')" class="font-bold text-hyrox hover:underline">Treinar →</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function quickToggleDay(weekId, dayId) {
+      const meta = getWeekMetaList().find(w => w.id === weekId);
+      const d = getDaysForWeek(meta).find(x => x.id === dayId);
+      if (!d) return;
+      const cur = state.workoutLogs[dayId] || { done: false, notes: "", ex: {} };
+      cur.done = !cur.done;
+      state.workoutLogs[dayId] = cur;
+      if (cur.done) {
+        addHistoryOnce(dayId, getTypeMeta(d.type).hist, `${d.title} (${meta.label})`, cur.notes || d.goal);
+        showToast("Concluído ✓");
+      }
+      saveState(); renderPlanTab();
+    }
+
+    function quickSwitchTrib3(weekId, dayId, newType) {
+      const days = ensureEditableWeek(weekId);
+      const d = days.find(x => x.id === dayId);
+      if (!d) return;
+      d.type = newType;
+      const tm = getTypeMeta(newType);
+      d.title = `TRIB3 — ${tm.short.replace("TRIB3 ", "")}`;
+      d.edited = true;
+      saveState(); renderPlanTab(); showToast("Aula TRIB3 atualizada ✓");
+    }
+
+    function addHistoryOnce(refId, type, title, notes) {
+      const idx = state.history.findIndex(h => h.refId === refId);
+      const entry = { id: idx >= 0 ? state.history[idx].id : uid("h"), refId, date: new Date().toISOString().slice(0, 10), type, title, notes };
+      if (idx >= 0) state.history[idx] = entry;
+      else state.history.unshift(entry);
+    }
+
+    // ==================== PERSONALIZAR MODO SEMANAL ====================
+    function applyQuickMode(modeId) {
+      const mode = [...QUICK_MODES, ...state.customPresets].find(m => m.id === modeId);
+      if (!mode) return;
+      applyModeCounts(mode, "week", false);
+    }
+
+    let modalModeCounts = { gym: 2, run: 1, trib3: 1, kb: 1, sim: 0, mob: 0 };
+    let modalModeTrib3 = "trib3_cond";
+
+    function openModeModal() {
+      const wId = state.selectedWeekId;
+      const wm = state.weekModes[wId];
+      modalModeCounts = { ...(wm ? wm.counts : state.settings.defaultCounts) };
+      modalModeTrib3 = wm ? wm.trib3Def : state.settings.defaultTrib3Type;
+      renderModeModalHtml(wId);
+    }
+
+    function renderModeModalHtml(wId) {
+      const rows = [
+        { k: "gym", label: "Ginásio (Força / Ergs / Estações)", min: 0, max: 5, col: "text-hyrox" },
+        { k: "run", label: "Corrida (Limiar / Base / Z2)", min: 0, max: 4, col: "text-aero" },
+        { k: "trib3", label: "Aulas TRIB3 (HYROX)", min: 0, max: 4, col: "text-sky-300" },
+        { k: "kb", label: "Kickboxing", min: 0, max: 3, col: "text-kb" },
+        { k: "sim", label: "Simulação HYROX", min: 0, max: 2, col: "text-warn" },
+        { k: "mob", label: "Mobilidade / Recuperação", min: 0, max: 3, col: "text-purple-200" }
+      ];
+      const total = Object.values(modalModeCounts).reduce((a, b) => a + b, 0);
+      const rest = Math.max(0, 7 - total);
+      const warnDouble = total > 7;
+      const warnNoRun = modalModeCounts.run === 0;
+      const meta = getWeekMetaList().find(w => w.id === wId);
+      const warnHeavy = (meta?.isAveiro || meta?.isTaper) && (modalModeCounts.gym + modalModeCounts.sim + modalModeCounts.run + modalModeCounts.kb) >= 6;
+
+      openModal(`
+        <div class="p-4 sm:p-5 border-b border-elevated flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-lg font-extrabold text-white">Personalizar Modo Semanal</h3>
+            <p class="text-xs text-[#94a3b8]">Define exatamente quantos dias/sessões queres de cada tipologia.</p>
+          </div>
+          <button onclick="closeModal()" class="text-[#94a3b8] hover:text-white text-2xl leading-none">&times;</button>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs flex-1">
+          <!-- Resumo ao vivo -->
+          <div class="elevated-surface p-3.5 space-y-2">
+            <div class="flex items-center justify-between font-bold">
+              <span class="text-white tabular-nums">${total} sessões · ${rest} dia(s) descanso</span>
+              ${warnDouble ? `<span class="text-warn">Dias duplos ativos!</span>` : `<span class="text-ok">Distribuição equilibrada</span>`}
+            </div>
+            <div class="w-full h-2.5 bg-bg rounded-full overflow-hidden flex gap-0.5">
+              ${modalModeCounts.gym ? `<div style="flex:${modalModeCounts.gym};background:#facc15"></div>` : ""}
+              ${modalModeCounts.run ? `<div style="flex:${modalModeCounts.run};background:#38bdf8"></div>` : ""}
+              ${modalModeCounts.trib3 ? `<div style="flex:${modalModeCounts.trib3};background:#0ea5e9"></div>` : ""}
+              ${modalModeCounts.kb ? `<div style="flex:${modalModeCounts.kb};background:#a78bfa"></div>` : ""}
+              ${modalModeCounts.sim ? `<div style="flex:${modalModeCounts.sim};background:#f59e0b"></div>` : ""}
+              ${modalModeCounts.mob ? `<div style="flex:${modalModeCounts.mob};background:#c4b5fd"></div>` : ""}
+              ${rest ? `<div style="flex:${rest};background:#334155"></div>` : ""}
+            </div>
+            ${warnNoRun ? `<div class="text-warn text-[11px]">Aviso: 0 dias de corrida pode comprometer o objetivo Sub-1h20.</div>` : ""}
+            ${warnHeavy ? `<div class="text-warn text-[11px]">Aviso: semana de Aveiro/Taper — considera moderar sessões intensas.</div>` : ""}
+          </div>
+
+          <!-- Contadores manuais -->
+          <div class="space-y-2">
+            ${rows.map(r => `
+              <div class="elevated-surface p-3 flex items-center justify-between gap-3">
+                <span class="font-semibold ${r.col}">${r.label}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="stepModeCount('${r.k}', -1, ${r.min}, ${r.max}, '${wId}')" class="w-8 h-8 rounded-lg bg-bg border border-elevated text-white font-bold text-base hover:border-hyrox">−</button>
+                  <span class="w-6 text-center font-black text-white tabular-nums text-sm">${modalModeCounts[r.k]}</span>
+                  <button onclick="stepModeCount('${r.k}', 1, ${r.min}, ${r.max}, '${wId}')" class="w-8 h-8 rounded-lg bg-bg border border-elevated text-white font-bold text-base hover:border-hyrox">+</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="elevated-surface p-3 flex items-center justify-between gap-3">
+            <span class="font-semibold text-white">TRIB3 padrão</span>
+            <select onchange="modalModeTrib3=this.value" class="bg-bg border border-elevated rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="trib3_cond" ${modalModeTrib3==="trib3_cond"?"selected":""}>Conditioning</option>
+              <option value="trib3_end" ${modalModeTrib3==="trib3_end"?"selected":""}>Endurance</option>
+              <option value="trib3_skills" ${modalModeTrib3==="trib3_skills"?"selected":""}>Skills</option>
+            </select>
+          </div>
+
+          <!-- Guardar como Preset -->
+          <div class="elevated-surface p-3.5 space-y-2">
+            <div class="font-bold text-white">Guardar como Preset Personalizado</div>
+            <div class="flex gap-2">
+              <input id="preset-name-in" placeholder="Ex.: Semana Viagem, Foco Força" class="flex-1 bg-bg border border-elevated rounded-lg px-3 py-2 text-xs text-white" />
+              <button onclick="saveCustomPreset('${wId}')" class="px-3.5 py-2 rounded-lg bg-hyrox/20 border border-hyrox/40 text-hyrox font-bold">Guardar</button>
+            </div>
+            ${state.customPresets.length ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${state.customPresets.map(p => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-bg border border-elevated text-[11px]">
+                    <button onclick="applyQuickMode('${p.id}');closeModal();" class="text-white font-semibold hover:text-hyrox">${esc(p.label)}</button>
+                    <button onclick="deleteCustomPreset('${p.id}','${wId}')" class="text-[#94a3b8] hover:text-danger">×</button>
+                  </span>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- Escopo -->
+          <div class="space-y-2 pt-1">
+            <label class="flex items-center gap-2 cursor-pointer text-[#94a3b8]">
+              <input type="checkbox" id="mode-overwrite-edited" class="rounded bg-elevated border-elevated accent-hyrox" />
+              <span>Substituir também dias já editados manualmente nesta(s) semana(s)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-elevated grid grid-cols-1 sm:grid-cols-2 gap-2.5 shrink-0">
+          <button onclick="applyCustomModeFromModal('week', '${wId}')" class="py-3 rounded-xl bg-elevated hover:bg-white/10 text-white font-bold text-xs">Aplicar só a ${meta.label}</button>
+          <button onclick="applyCustomModeFromModal('default', '${wId}')" class="py-3 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-extrabold text-xs">Aplicar como padrão (S3+)</button>
+        </div>
+      `);
+    }
+
+    function stepModeCount(key, delta, min, max, wId) {
+      modalModeCounts[key] = Math.max(min, Math.min(max, (modalModeCounts[key] || 0) + delta));
+      renderModeModalHtml(wId);
+    }
+
+    function saveCustomPreset(wId) {
+      const name = document.getElementById("preset-name-in").value.trim();
+      if (!name) { showToast("Indica um nome para o preset", { type: "err" }); return; }
+      state.customPresets.push({ id: uid("pre"), label: name, counts: { ...modalModeCounts }, trib3Def: modalModeTrib3 });
+      saveState();
+      renderModeModalHtml(wId);
+      showToast(`Preset "${name}" guardado ✓`);
+    }
+
+    function deleteCustomPreset(pid, wId) {
+      state.customPresets = state.customPresets.filter(p => p.id !== pid);
+      saveState();
+      renderModeModalHtml(wId);
+    }
+
+    function applyCustomModeFromModal(scope, wId) {
+      const overwrite = document.getElementById("mode-overwrite-edited")?.checked || false;
+      const modeObj = { id: "custom_" + uid("m"), label: "Personalizado", counts: { ...modalModeCounts }, trib3Def: modalModeTrib3, isCustom: true };
+      applyModeCounts(modeObj, scope, overwrite, wId);
+      closeModal();
+    }
+
+    function applyModeCounts(modeObj, scope, overwrite, targetWeekId = state.selectedWeekId) {
+      const weeks = getWeekMetaList();
+      if (scope === "default") {
+        state.settings.defaultModeId = modeObj.id;
+        state.settings.defaultCounts = { ...modeObj.counts };
+        state.settings.defaultTrib3Type = modeObj.trib3Def;
+        weeks.forEach(w => {
+          if (w.num && w.num >= 3 && !w.isAveiro && !w.isRaceWeek) {
+            const hasEdited = (state.editedWeeks[w.id] || []).some(d => d.edited);
+            if (!hasEdited || overwrite) {
+              state.weekModes[w.id] = { ...modeObj };
+              state.editedWeeks[w.id] = generateDaysFromCounts(w, modeObj.counts, modeObj.trib3Def);
+            }
+          }
+        });
+        showToast("Modo padrão aplicado (S3+) ✓");
+      } else {
+        const w = weeks.find(x => x.id === targetWeekId);
+        if (w) {
+          const hasEdited = (state.editedWeeks[w.id] || []).some(d => d.edited);
+          state.weekModes[w.id] = { ...modeObj };
+          if (!hasEdited || overwrite) {
+            state.editedWeeks[w.id] = generateDaysFromCounts(w, modeObj.counts, modeObj.trib3Def);
+          } else {
+            // Preserva dias editados manualmente e apenas acrescenta ou avisa
+            showToast("Dias editados manualmente preservados ✓");
+          }
+        }
+        showToast(`Modo aplicado a ${w?.label || targetWeekId} ✓`);
+      }
+      saveState();
+      renderPlanTab();
+    }
+
+    // ==================== ADICIONAR & EDITAR DIA / EXERCÍCIOS ====================
+    function openAddDayModal() {
+      const wId = state.selectedWeekId;
+      openModal(`
+        <div class="p-4 sm:p-5 border-b border-elevated flex items-center justify-between"><h3 class="font-extrabold text-white text-lg">Adicionar Dia / Sessão</h3><button onclick="closeModal()" class="text-[#94a3b8] text-2xl">&times;</button></div>
+        <form onsubmit="createNewDay(event, '${wId}')" class="p-5 space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[#94a3b8] mb-1">Rótulo / Dia</label><input id="nd-day" required placeholder="Ex.: Sáb (extra)" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>
+            <div><label class="block text-[#94a3b8] mb-1">Duração</label><input id="nd-dur" placeholder="50 min" value="50 min" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>
+          </div>
+          <div><label class="block text-[#94a3b8] mb-1">Tipologia</label><select id="nd-type" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white">${DAY_TYPES.map(t => `<option value="${t.key}">${t.label}</option>`).join("")}</select></div>
+          <div><label class="block text-[#94a3b8] mb-1">Título</label><input id="nd-title" required placeholder="Ex.: Sessão extra Wall Balls + Row" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-hyrox text-bg font-extrabold">Criar & Editar Exercícios</button>
+        </form>
+      `, "sm:max-w-md");
+    }
+
+    function createNewDay(e, wId) {
+      e.preventDefault();
+      const days = ensureEditableWeek(wId);
+      const newD = {
+        id: uid("day"), edited: true,
+        day: document.getElementById("nd-day").value.trim(),
+        dur: document.getElementById("nd-dur").value.trim() || "50 min",
+        type: document.getElementById("nd-type").value,
+        title: document.getElementById("nd-title").value.trim(),
+        goal: "Sessão personalizada", ex: []
+      };
+      days.push(newD);
+      saveState(); renderPlanTab();
+      openEditDayModal(wId, newD.id);
+      showToast("Sessão adicionada ✓");
+    }
+
+    let editDraft = null, editWeekId = null, editDayId = null;
+
+    function openEditDayModal(weekId, dayId) {
+      editWeekId = weekId; editDayId = dayId;
+      const days = ensureEditableWeek(weekId);
+      const orig = days.find(d => d.id === dayId);
+      if (!orig) return;
+      editDraft = JSON.parse(JSON.stringify(orig));
+      renderEditDayModal();
+    }
+
+    function renderEditDayModal() {
+      const d = editDraft;
+      const days = state.editedWeeks[editWeekId] || [];
+      const dayIdx = days.findIndex(x => x.id === editDayId);
+      openModal(`
+        <div class="p-4 sm:p-5 border-b border-elevated flex items-center justify-between gap-2 shrink-0">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-hyrox">${editWeekId} • Editar Treino / Dia</div>
+            <h3 class="text-lg font-extrabold text-white truncate">${esc(d.title)}</h3>
+          </div>
+          <button onclick="closeModal()" class="text-[#94a3b8] hover:text-white text-2xl leading-none">&times;</button>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs flex-1">
+          <!-- Metadados do dia -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-[#94a3b8] mb-1">Rótulo / Dia</label><input value="${esc(d.day)}" oninput="editDraft.day=this.value" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>
+            <div><label class="block text-[#94a3b8] mb-1">Duração (min)</label><input value="${esc(d.dur || "")}" oninput="editDraft.dur=this.value" placeholder="60 min" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>
+            <div>
+              <label class="block text-[#94a3b8] mb-1">Ordem do dia</label>
+              <div class="flex gap-1.5">
+                <button onclick="moveDayOrder(-1)" ${dayIdx<=0?"disabled":""} class="flex-1 py-2 rounded-lg bg-elevated text-white font-bold disabled:opacity-30">↑ Subir</button>
+                <button onclick="moveDayOrder(1)" ${dayIdx>=days.length-1?"disabled":""} class="flex-1 py-2 rounded-lg bg-elevated text-white font-bold disabled:opacity-30">↓ Descer</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[#94a3b8] mb-1">Tipologia</label>
+              <select onchange="editDraft.type=this.value;renderEditDayModal()" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white">
+                ${DAY_TYPES.map(t => `<option value="${t.key}" ${d.type===t.key?"selected":""}>${t.label}</option>`).join("")}
+              </select>
+            </div>
+            ${d.type === "custom" ? `<div><label class="block text-[#94a3b8] mb-1">Nome da tipologia</label><input value="${esc(d.customType || "")}" oninput="editDraft.customType=this.value" placeholder="Ex.: Natação" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>`
+              : `<div><label class="block text-[#94a3b8] mb-1">Título do treino</label><input value="${esc(d.title)}" oninput="editDraft.title=this.value" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>`}
+          </div>
+          ${d.type === "custom" ? `<div><label class="block text-[#94a3b8] mb-1">Título do treino</label><input value="${esc(d.title)}" oninput="editDraft.title=this.value" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>` : ""}
+
+          <div><label class="block text-[#94a3b8] mb-1">Objetivo / Notas gerais</label><input value="${esc(d.goal || "")}" oninput="editDraft.goal=this.value" class="w-full bg-elevated border border-elevated rounded-lg px-3 py-2 text-white" /></div>
+
+          <!-- Ações rápidas -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="duplicateCurrentDay()" class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-white/10 text-white font-semibold">Duplicar dia</button>
+            <button onclick="editDraft.type='rest';editDraft.title='Descanso';editDraft.ex=[];renderEditDayModal()" class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-white/10 text-[#94a3b8]">Marcar Descanso</button>
+            ${d.edited ? `<button onclick="resetDayToDefault()" class="px-3 py-1.5 rounded-lg bg-warn/15 text-warn font-semibold">Repor dia original</button>` : ""}
+            <button onclick="removeCurrentDay()" class="px-3 py-1.5 rounded-lg bg-danger/10 text-danger font-semibold ml-auto">Remover dia</button>
+          </div>
+
+          <!-- Gestor de Exercícios -->
+          <div class="pt-3 border-t border-elevated space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-white text-sm">Exercícios (${d.ex.length} exercícios)</h4>
+              <div class="flex gap-1.5">
+                <button onclick="addBlankExercise()" class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-white/10 text-white font-bold">+ Em branco</button>
+                <button onclick="toggleLibraryPicker()" class="px-2.5 py-1.5 rounded-lg bg-hyrox/15 border border-hyrox/40 text-hyrox font-bold">+ Biblioteca rápida</button>
+              </div>
+            </div>
+
+            <div id="ex-lib-picker" class="hidden elevated-surface p-3 space-y-2">
+              <input oninput="filterExLibrary(this.value)" placeholder="Pesquisar exercício (ex.: Pull-ups, Wall Balls, Sled)..." class="w-full bg-bg border border-elevated rounded-lg px-3 py-1.5 text-xs text-white" />
+              <div id="ex-lib-list" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
+                ${EXERCISE_LIBRARY.map((it, idx) => `<button onclick="addFromLibrary(${idx})" class="px-2.5 py-1 rounded-lg bg-bg border border-elevated hover:border-hyrox text-[11px] text-white">${esc(it.name)}</button>`).join("")}
+              </div>
+            </div>
+
+            <div class="space-y-2.5" id="edit-ex-list">
+              ${d.ex.length ? d.ex.map((e, i) => `
+                <div class="elevated-surface p-3 space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-black text-hyrox w-4">${i + 1}</span>
+                    <input value="${esc(e.name)}" oninput="editDraft.ex[${i}].name=this.value" placeholder="Nome do exercício" class="flex-1 bg-bg border border-elevated rounded-lg px-2.5 py-1.5 text-white font-semibold" />
+                    <button onclick="moveDraftEx(${i},-1)" ${i===0?"disabled":""} class="px-1.5 py-1 rounded bg-bg text-[#94a3b8] disabled:opacity-30">↑</button>
+                    <button onclick="moveDraftEx(${i},1)" ${i===d.ex.length-1?"disabled":""} class="px-1.5 py-1 rounded bg-bg text-[#94a3b8] disabled:opacity-30">↓</button>
+                    <button onclick="dupDraftEx(${i})" title="Duplicar" class="px-1.5 py-1 rounded bg-bg text-[#94a3b8] hover:text-white">⧉</button>
+                    <button onclick="removeDraftEx(${i})" title="Remover" class="px-1.5 py-1 rounded bg-danger/10 text-danger hover:bg-danger/20">×</button>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <input value="${esc(e.sets || "")}" oninput="editDraft.ex[${i}].sets=this.value" placeholder="Séries/Reps" class="bg-bg border border-elevated rounded-lg px-2 py-1.5 text-[11px] text-white" />
+                    <input value="${esc(e.target || "")}" oninput="editDraft.ex[${i}].target=this.value" placeholder="Carga/Pace alvo" class="bg-bg border border-elevated rounded-lg px-2 py-1.5 text-[11px] text-hyrox" />
+                    <input type="number" value="${e.rest || 0}" oninput="editDraft.ex[${i}].rest=Number(this.value)" placeholder="Desc. (s)" class="bg-bg border border-elevated rounded-lg px-2 py-1.5 text-[11px] text-white tabular-nums" />
+                  </div>
+                  <input value="${esc(e.tip || "")}" oninput="editDraft.ex[${i}].tip=this.value" placeholder="Dica técnica / nota (opcional)" class="w-full bg-bg border border-elevated rounded-lg px-2.5 py-1 text-[11px] text-[#94a3b8]" />
+                </div>
+              `).join("") : `<div class="text-center py-4 text-[#94a3b8]">Sem exercícios neste dia. Clica em "+ Em branco" ou "+ Biblioteca rápida".</div>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-elevated grid grid-cols-1 sm:grid-cols-2 gap-2.5 shrink-0">
+          <button onclick="saveEditDay(false)" class="py-3 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-extrabold text-xs">Guardar alterações neste dia</button>
+          <button onclick="saveEditDay(true)" class="py-3 rounded-xl bg-elevated hover:bg-white/10 text-white font-bold text-xs">Aplicar modelo a próximas semanas</button>
+        </div>
+      `);
+    }
+
+    function toggleLibraryPicker() { document.getElementById("ex-lib-picker")?.classList.toggle("hidden"); }
+    function filterExLibrary(q) {
+      const ql = q.toLowerCase();
+      document.getElementById("ex-lib-list").innerHTML = EXERCISE_LIBRARY
+        .map((it, idx) => it.name.toLowerCase().includes(ql) ? `<button onclick="addFromLibrary(${idx})" class="px-2.5 py-1 rounded-lg bg-bg border border-elevated hover:border-hyrox text-[11px] text-white">${esc(it.name)}</button>` : "")
+        .join("");
+    }
+    function addFromLibrary(idx) {
+      const it = EXERCISE_LIBRARY[idx];
+      editDraft.ex.push({ id: uid("e"), name: it.name, sets: it.sets, target: it.target, rest: it.rest, tip: it.tip, sub: it.sub || "" });
+      renderEditDayModal();
+    }
+    function addBlankExercise() {
+      editDraft.ex.push({ id: uid("e"), name: "Novo exercício", sets: "3×10", target: "", rest: 60, tip: "", sub: "" });
+      renderEditDayModal();
+    }
+    function moveDraftEx(i, dir) {
+      const j = i + dir;
+      if (j < 0 || j >= editDraft.ex.length) return;
+      [editDraft.ex[i], editDraft.ex[j]] = [editDraft.ex[j], editDraft.ex[i]];
+      renderEditDayModal();
+    }
+    function dupDraftEx(i) {
+      editDraft.ex.splice(i + 1, 0, { ...editDraft.ex[i], id: uid("e") });
+      renderEditDayModal();
+    }
+    function removeDraftEx(i) {
+      const removed = editDraft.ex.splice(i, 1)[0];
+      renderEditDayModal();
+      showToast("Exercício removido", { undo: () => { editDraft.ex.splice(i, 0, removed); renderEditDayModal(); } });
+    }
+    function moveDayOrder(dir) {
+      const days = state.editedWeeks[editWeekId];
+      const i = days.findIndex(x => x.id === editDayId), j = i + dir;
+      if (j < 0 || j >= days.length) return;
+      [days[i], days[j]] = [days[j], days[i]];
+      saveState(); renderPlanTab(); renderEditDayModal();
+    }
+    function duplicateCurrentDay() {
+      const days = ensureEditableWeek(editWeekId);
+      const copy = JSON.parse(JSON.stringify(editDraft));
+      copy.id = uid("day"); copy.day = copy.day + " (cópia)"; copy.edited = true;
+      copy.ex = copy.ex.map(e => ({ ...e, id: uid("e") }));
+      days.push(copy);
+      saveState(); renderPlanTab(); showToast("Dia duplicado ✓");
+    }
+    function removeCurrentDay() {
+      const days = state.editedWeeks[editWeekId];
+      const idx = days.findIndex(x => x.id === editDayId);
+      if (idx < 0) return;
+      const removed = days.splice(idx, 1)[0];
+      saveState(); closeModal(); renderPlanTab();
+      showToast("Dia removido", { undo: () => { days.splice(idx, 0, removed); saveState(); renderPlanTab(); } });
+    }
+    function resetDayToDefault() {
+      const meta = getWeekMetaList().find(w => w.id === editWeekId);
+      const defDays = getDefaultDaysForWeek(meta);
+      const idx = state.editedWeeks[editWeekId].findIndex(x => x.id === editDayId);
+      const defD = defDays[idx] || defDays[0];
+      if (!defD) return;
+      editDraft = JSON.parse(JSON.stringify(defD)); editDraft.id = editDayId; editDraft.edited = false;
+      renderEditDayModal();
+    }
+    function saveEditDay(propagate) {
+      const days = ensureEditableWeek(editWeekId);
+      const idx = days.findIndex(x => x.id === editDayId);
+      if (idx < 0) return;
+      editDraft.edited = true;
+      days[idx] = JSON.parse(JSON.stringify(editDraft));
+
+      if (propagate) {
+        const weeks = getWeekMetaList();
+        const curWIdx = weeks.findIndex(w => w.id === editWeekId);
+        let count = 0;
+        for (let i = curWIdx + 1; i < weeks.length; i++) {
+          const w = weeks[i];
+          if (w.isAveiro || w.isRaceWeek) continue;
+          const wd = ensureEditableWeek(w.id);
+          const match = wd.find(x => x.type === editDraft.type);
+          if (match) {
+            match.title = editDraft.title; match.dur = editDraft.dur; match.goal = editDraft.goal;
+            match.ex = editDraft.ex.map(e => ({ ...e, id: uid("e") })); match.edited = true; count++;
+          }
+        }
+        showToast(`Guardado e aplicado a ${count} semana(s) futura(s) ✓`);
+      } else {
+        showToast("Guardado ✓");
+      }
+      saveState(); closeModal(); renderPlanTab();
+    }
+
+    // ==================== MODO GINÁSIO ====================
+    function openGymMode(weekId, dayId) {
+      const meta = getWeekMetaList().find(w => w.id === weekId);
+      const d = getDaysForWeek(meta).find(x => x.id === dayId);
+      if (!meta || !d) return;
+      const log = state.workoutLogs[dayId] || { done: false, notes: "", sledFree: false, ex: {} };
+      const tm = getTypeMeta(d.type, d.customType);
+      const exDone = d.ex.filter(e => log.ex?.[e.id]?.done).length;
+
+      openModal(`
+        <div class="p-4 sm:p-5 border-b border-elevated flex items-start justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${tm.cls}">${esc(tm.short)}</span>
+              <span class="text-xs text-[#94a3b8] tabular-nums">${exDone}/${d.ex.length}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mt-1 truncate">${esc(d.title)}</h3>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openEditDayModal('${weekId}', '${dayId}')" class="px-2.5 py-1.5 rounded-lg bg-elevated text-xs font-bold text-hyrox hover:bg-white/10">Editar</button>
+            <button onclick="closeModal()" class="p-1 text-[#94a3b8] hover:text-white text-2xl leading-none">&times;</button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
+          <!-- Switch Sled livre + Substitutos -->
+          <div class="flex flex-wrap items-center justify-between gap-2 elevated-surface p-3 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" ${log.sledFree ? "checked" : ""} onchange="toggleSledFree('${weekId}','${dayId}',this.checked)" class="accent-hyrox w-4 h-4" />
+              <span class="font-semibold text-white">Sled livre agora? (+10–15 min)</span>
+            </label>
+            <button onclick="openSledSubsModal()" class="text-aero font-semibold hover:underline">Substitutos Sem Sled</button>
+          </div>
+
+          ${log.sledFree ? `
+            <div class="rounded-xl bg-warn/10 border border-warn/35 p-3 text-xs text-amber-100 space-y-1">
+              <div class="font-bold text-warn">Bloco Opcional Sled (10–15 min)</div>
+              <div>• Sled Push: 4×25 m @ 202 kg (tronco baixo, braços trancados)</div>
+              <div>• Sled Pull: 4×25 m @ 153 kg (puxar com pernas/anca, recuar passos curtos)</div>
+            </div>
+          ` : ""}
+
+          ${d.ex.map(e => {
+            const el = log.ex?.[e.id] || {};
+            return `
+              <div class="elevated-surface p-3.5 space-y-2">
+                <div class="flex items-start gap-3">
+                  <button onclick="toggleExDone('${weekId}','${dayId}','${e.id}',this)" class="w-8 h-8 rounded-lg border shrink-0 flex items-center justify-center mt-0.5 transition-colors ${el.done ? "bg-ok border-ok text-bg font-black" : "border-white/20 text-transparent"}">✓</button>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-sm text-white">${esc(e.name)}</span>
+                      <div class="flex items-center gap-1">
+                        ${e.rest ? `<button onclick="startRest(${e.rest})" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-bg text-hyrox tabular-nums">${e.rest}s</button>` : ""}
+                        <button onclick="this.closest('.elevated-surface').querySelector('.tip-box').classList.toggle('hidden')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-bg text-[#94a3b8]">i</button>
+                      </div>
+                    </div>
+                    <div class="text-xs text-hyrox font-semibold mt-0.5">${esc(e.sets || "")} ${e.target ? `• ${esc(e.target)}` : ""}</div>
+                  </div>
+                </div>
+                <div class="tip-box hidden text-xs text-[#94a3b8] bg-bg rounded-lg px-3 py-2 space-y-1">
+                  <div>${esc(e.tip || "Foco em técnica limpa.")}</div>
+                  ${e.sub ? `<div class="text-aero"><strong>Sub. sem sled:</strong> ${esc(e.sub)}</div>` : ""}
+                </div>
+                <input value="${esc(el.actual || "")}" oninput="saveExActual('${dayId}','${e.id}',this.value)" placeholder="Carga / tempo real feito..." class="w-full bg-bg border border-elevated rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-hyrox" />
+              </div>
+            `;
+          }).join("")}
+
+          <button onclick="openEditDayModal('${weekId}','${dayId}')" class="w-full py-2.5 rounded-xl border border-dashed border-white/20 text-xs font-bold text-[#94a3b8] hover:text-hyrox hover:border-hyrox">+ Adicionar / editar exercícios</button>
+          <textarea rows="2" placeholder="Notas da sessão..." oninput="saveDayNotes('${dayId}',this.value)" class="w-full bg-elevated border border-elevated rounded-xl px-3 py-2 text-xs text-white">${esc(log.notes || "")}</textarea>
+        </div>
+
+        <div class="p-3.5 border-t border-elevated bg-bg/95 space-y-3 shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              ${[30, 60, 90, 120].map(s => `<button onclick="startRest(${s})" class="px-2.5 py-1.5 rounded-lg bg-elevated text-xs font-bold text-white hover:text-hyrox">${s===120?"2m":s+"s"}</button>`).join("")}
+              <button onclick="stopAllTimers()" class="px-2.5 py-1.5 rounded-lg bg-elevated text-xs text-[#94a3b8]">Reset</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleFreeTimer()" id="free-timer-btn" class="px-2.5 py-1.5 rounded-lg border border-elevated text-[11px] font-semibold text-aero">Livre ▶</button>
+              <div id="gym-timer-display" class="text-lg font-black tabular-nums text-hyrox min-w-[52px] text-right">00:00</div>
+            </div>
+          </div>
+          <button onclick="completeGymSession('${weekId}','${dayId}')" class="w-full py-3 rounded-xl bg-hyrox hover:bg-yellow-300 text-bg font-extrabold text-sm">Concluir Treino & Guardar no Histórico</button>
+        </div>
+      `);
+    }
+
+    function toggleSledFree(wId, dId, on) {
+      const log = state.workoutLogs[dId] || { done: false, notes: "", ex: {} };
+      log.sledFree = on; state.workoutLogs[dId] = log; saveState(); openGymMode(wId, dId);
+    }
+    function toggleExDone(wId, dId, exId, btn) {
+      const log = state.workoutLogs[dId] || { done: false, notes: "", ex: {} };
+      log.ex = log.ex || {}; log.ex[exId] = { ...(log.ex[exId] || {}), done: !(log.ex[exId]?.done) };
+      state.workoutLogs[dId] = log; saveState();
+      btn.className = `w-8 h-8 rounded-lg border shrink-0 flex items-center justify-center mt-0.5 transition-colors ${log.ex[exId].done ? "bg-ok border-ok text-bg font-black" : "border-white/20 text-transparent"}`;
+      renderPlanTab();
+    }
+    function saveExActual(dId, exId, v) { const l = state.workoutLogs[dId] || { done: false, notes: "", ex: {} }; l.ex = l.ex || {}; l.ex[exId] = { ...(l.ex[exId] || {}), actual: v }; state.workoutLogs[dId] = l; saveState(); }
+    function saveDayNotes(dId, v) { const l = state.workoutLogs[dId] || { done: false, notes: "", ex: {} }; l.notes = v; state.workoutLogs[dId] = l; saveState(); }
+    function completeGymSession(wId, dId) {
+      const meta = getWeekMetaList().find(w => w.id === wId);
+      const d = getDaysForWeek(meta).find(x => x.id === dId);
+      if (!d) return;
+      const log = state.workoutLogs[dId] || { done: false, notes: "", ex: {} };
+      log.done = true; state.workoutLogs[dId] = log;
+      const acts = d.ex.map(e => log.ex?.[e.id]?.actual ? `${e.name}: ${log.ex[e.id].actual}` : null).filter(Boolean).join(" • ");
+      addHistoryOnce(dId, getTypeMeta(d.type).hist, `${d.title} (${meta.label})`, [acts, log.notes].filter(Boolean).join(" | ") || d.goal);
+      saveState(); closeModal(); renderPlanTab(); showToast("Treino concluído e guardado no Histórico ✓");
+    }
+
+    function stopAllTimers() {
+      clearInterval(restInterval); restInterval = null;
+      clearInterval(freeInterval); freeInterval = null;
+      restRemaining = 0; freeSeconds = 0;
+      const d = document.getElementById("gym-timer-display"); if (d) d.textContent = "00:00";
+      const f = document.getElementById("free-timer-btn"); if (f) f.textContent = "Livre ▶";
+    }
+    function startRest(sec) {
+      stopAllTimers(); restRemaining = sec;
+      const d = document.getElementById("gym-timer-display"); if (d) d.textContent = secToTime(sec);
+      restInterval = setInterval(() => {
+        restRemaining--;
+        const el = document.getElementById("gym-timer-display"); if (el) el.textContent = secToTime(Math.max(0, restRemaining));
+        if (restRemaining <= 0) { clearInterval(restInterval); restInterval = null; showToast("Descanso terminado!"); }
+      }, 1000);
+    }
+    function toggleFreeTimer() {
+      if (freeInterval) { clearInterval(freeInterval); freeInterval = null; document.getElementById("free-timer-btn").textContent = "Livre ▶"; return; }
+      clearInterval(restInterval); restInterval = null;
+      document.getElementById("free-timer-btn").textContent = "Pausar ⏸";
+      freeInterval = setInterval(() => { freeSeconds++; const el = document.getElementById("gym-timer-display"); if (el) el.textContent = secToTime(freeSeconds); }, 1000);
+    }
+
+    function openSledSubsModal() {
+      openModal(`
+        <div class="p-4 sm:p-5 border-b border-elevated flex justify-between items-center"><h3 class="font-extrabold text-white text-lg">Substitutos Sem Sled</h3><button onclick="closeModal()" class="text-[#94a3b8] text-2xl">&times;</button></div>
+        <div class="p-5 space-y-3 text-xs">
+          <div class="elevated-surface p-3.5 space-y-1">
+            <div class="font-bold text-hyrox">Para Sled Push (202 kg)</div>
+            <p class="text-[#94a3b8]">• Passadeira desligada (empurrar passadeira manual) 4×45 s</p>
+            <p class="text-[#94a3b8]">• Leg Press pesada (pés baixos) 4×10–12 + Flexões inclinadas c/ peso</p>
+            <p class="text-[#94a3b8]">• Heavy DB Step-ups / Wall Sits com disco</p>
+          </div>
+          <div class="elevated-surface p-3.5 space-y-1">
+            <div class="font-bold text-warn">Para Sled Pull (153 kg)</div>
+            <p class="text-[#94a3b8]">• Remada pesada no cabo sentado (com pausa) 4×10</p>
+            <p class="text-[#94a3b8]">• Pull-ups com peso / toalha 4×6–8</p>
+            <p class="text-[#94a3b8]">• Romanian Deadlift + KB Swings pesados (cadeia posterior)</p>
+          </div>
+        </div>
+      `, "sm:max-w-md");
+    }
+
+    // ==================== 2. PROVAS ====================
+    function setThryvMode(m) {
+      thryvMode = m;
+      document.getElementById("chart-thryv-est").className = m === "est" ? "px-2.5 py-1 rounded-md bg-hyrox text-bg" : "px-2.5 py-1 rounded-md text-[#94a3b8]";
+      document.getElementById("chart-thryv-raw").className = m === "raw" ? "px-2.5 py-1 rounded-md bg-warn text-bg" : "px-2.5 py-1 rounded-md text-[#94a3b8]";
+      renderRacesChart();
+    }
+
+    function renderRacesTab() {
+      document.getElementById("races-cards-grid").innerHTML = state.races.map(r => `
+        <div onclick="openRaceDrawer('${r.id}')" class="card-surface p-5 space-y-2.5 cursor-pointer hover:border-hyrox/60 transition-colors">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-hyrox/15 text-hyrox">${esc(r.category)}</span>
+                ${r.hasAnomalies ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-warn/20 text-warn">Anomalias R5/R8</span>` : ""}
+              </div>
+              <h3 class="text-base font-extrabold text-white mt-1.5">${esc(r.name)}</h3>
+              <p class="text-xs text-[#94a3b8]">${r.date || "Data N/D"} • ${esc(r.location || "")}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xl font-black tabular-nums ${r.totalSec ? "text-white" : "text-hyrox"}">${r.totalSec ? secToTime(r.totalSec, true) : (r.targetSec ? "< 01:20:00" : "—")}</div>
+              <div class="text-[10px] text-[#94a3b8]">${r.totalSec ? "Total" : "Meta"}</div>
+            </div>
+          </div>
+          <p class="text-xs text-[#94a3b8] line-clamp-2">${esc(r.notes || "")}</p>
+        </div>
+      `).join("");
+      renderRacesChart();
+    }
+
+    function renderRacesChart() {
+      const ldn = state.races.find(r => r.id === "race_london"), thr = state.races.find(r => r.id === "race_thryv");
+      const c = document.getElementById("chart-races-compare");
+      if (!c || !ldn || !thr) return;
+      if (charts.rc) charts.rc.destroy();
+      const ts = thryvMode === "raw" ? thr.splitsRaw : thr.splitsEst;
+      charts.rc = new Chart(c, {
+        type: "bar",
+        data: {
+          labels: STATIONS.map(s => s.short),
+          datasets: [
+            { label: "Londres Pro Doubles", data: STATIONS.map(s => +((ldn.splits?.[s.key] || 0) / 60).toFixed(2)), backgroundColor: "#facc15", borderRadius: 4 },
+            { label: thryvMode === "raw" ? "Thryv Brutos" : "Thryv Estimativa", data: STATIONS.map(s => +((ts?.[s.key] || 0) / 60).toFixed(2)), backgroundColor: thryvMode === "raw" ? "#f59e0b" : "#38bdf8", borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { tooltip: { callbacks: { label: x => `${x.dataset.label}: ${secToTime(Math.round(x.raw * 60))}` } } },
+          scales: { x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: "#94a3b8", callback: v => v + "m" }, grid: { color: "#1e2430" } } }
+        }
+      });
+    }
+
+    function openRaceDrawer(id) {
+      const r = state.races.find(x => x.id === id); if (!r) return;
+      if (r.id === "race_thryv") {
+        openModal(`
+          <div class="p-5 border-b border-elevated flex justify-between items-start"><h3 class="font-extrabold text-white text-lg">${esc(r.name)}</h3><button onclick="closeModal()" class="text-[#94a3b8] text-2xl">&times;</button></div>
+          <div class="p-5 overflow-y-auto space-y-3 text-xs">
+            <div class="rounded-xl bg-warn/10 border border-warn/30 p-3 text-amber-100">${esc(r.notes)}</div>
+            <div class="grid grid-cols-2 gap-2.5 tabular-nums">
+              ${STATIONS.map((s, i) => `
+                <div class="elevated-surface p-3 flex justify-between items-center ${(i===4||i===7)?"border-warn/50":""}">
+                  <div><div class="text-[10px] text-[#94a3b8]">R${i+1}: ${secToTime(r.runsRaw[i])}</div><div class="font-bold text-white">${s.short}</div></div>
+                  <div class="text-right"><div class="font-black text-hyrox">${secToTime(r.splitsRaw[s.key])}</div>${(i===4||i===7)?`<div class="text-[9px] text-aero">Est: ~${secToTime(r.splitsEst[s.key])}</div>`:""}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `);
+        return;
+      }
+      openModal(`
+        <div class="p-5 border-b border-elevated flex justify-between items-start"><h3 class="font-extrabold text-white text-lg">${esc(r.name)}</h3><button onclick="closeModal()" class="text-[#94a3b8] text-2xl">&times;</button></div>
+        <form onsubmit="saveRaceEdit(event,'${r.id}')" class="p-5 overflow-y-auto space-y-3 text-xs">
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-[#94a3b8] mb-1">Total</label><input id="re-tot" value="${r.totalSec?secToTime(r.totalSec,true):""}" placeholder="01:11:47" class="w-full bg-elevated rounded-lg px-2.5 py-2 text-white tabular-nums" /></div>
+            <div><label class="block text-[#94a3b8] mb-1">Corrida</label><input id="re-run" value="${r.runSec?secToTime(r.runSec):""}" placeholder="30:08" class="w-full bg-elevated rounded-lg px-2.5 py-2 text-white tabular-nums" /></div>
+            <div><label class="block text-[#94a3b8] mb-1">Roxzone</label><input id="re-rox" value="${r.roxSec?secToTime(r.roxSec):""}" placeholder="13:39" class="w-full bg-elevated rounded-lg px-2.5 py-2 text-white tabular-nums" /></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${STATIONS.map(s => `<div><label class="block text-[#94a3b8] mb-1">${s.short}</label><input id="re-${s.key}" value="${r.splits?.[s.key]?secToTime(r.splits[s.key]):""}" placeholder="MM:SS" class="w-full bg-elevated rounded-lg px-2 py-1.5 text-white tabular-nums" /></div>`).join("")}
+          </div>
+          <div><label class="block text-[#94a3b8] mb-1">Notas</label><textarea id="re-notes" rows="2" class="w-full bg-elevated rounded-lg px-3 py-2 text-white">${esc(r.notes || "")}</textarea></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-hyrox text-bg font-extrabold">Guardar Prova</button>
+        </form>
+      `);
+    }
+    function saveRaceEdit(e, id) {
+      e.preventDefault();
+      const r = state.races.find(x => x.id === id); if (!r) return;
+      const tot = parseTime(document.getElementById("re-tot").value);
+      if (tot !== null) { r.totalSec = tot; r.status = "Concluída"; }
+      r.runSec = parseTime(document.getElementById("re-run").value);
+      r.roxSec = parseTime(document.getElementById("re-rox").value);
+      r.splits = {}; STATIONS.forEach(s => r.splits[s.key] = parseTime(document.getElementById(`re-${s.key}`).value));
+      r.notes = document.getElementById("re-notes").value.trim();
+      saveState(); closeModal(); renderRacesTab(); showToast("Prova atualizada ✓");
+    }
+    function openAddRaceModal() {
+      openModal(`
+        <div class="p-5 border-b border-elevated flex justify-between items-center"><h3 class="font-extrabold text-white text-lg">Registar Nova Prova</h3><button onclick="closeModal()" class="text-[#94a3b8] text-2xl">&times;</button></div>
+        <form onsubmit="createRace(event)" class="p-5 space-y-3 text-xs">
+          <input id="ar-name" required placeholder="Nome da prova" class="w-full bg-elevated rounded-lg px-3 py-2 text-white" />
+          <div class="grid grid-cols-2 gap-2"><input id="ar-date" type="date" class="bg-elevated rounded-lg px-3 py-2 text-white" /><input id="ar-tot" placeholder="01:19:40" class="bg-elevated rounded-lg px-3 py-2 text-white tabular-nums" /></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-hyrox text-bg font-extrabold">Criar</button>
+        </form>
+      `, "sm:max-w-md");
+    }
+    function createRace(e) {
+      e.preventDefault();
+      const tot = parseTime(document.getElementById("ar-tot").value);
+      state.races.unshift({ id: uid("race"), name: document.getElementById("ar-name").value.trim(), date: document.getElementById("ar-date").value, location: "", category: "Men Pro Single", status: tot ? "Concluída" : "Agendada", totalSec: tot, runSec: null, roxSec: null, splits: {}, notes: "" });
+      saveState(); closeModal(); renderRacesTab(); showToast("Prova registada ✓");
+    }
+
+    // ==================== 3. PRs & SIMULADOR ====================
+    function renderPrsTab() {
+      const p = getPaces();
+      document.getElementById("pace-base-caption").textContent = `Baseados no PR de 10 km: ${secToTime(p.base * 10)} (${p.baseStr})`;
+      document.getElementById("pace-z2-val").textContent = p.z2;
+      document.getElementById("pace-af-val").textContent = p.af;
+      document.getElementById("pace-thr-val").textContent = p.thr;
+      document.getElementById("pace-comp-val").textContent = p.comp;
+
+      const p5 = getBestPr("run_5k"), p10 = getBestPr("run_10k");
+      const al = document.getElementById("pace-coherence-alert");
+      if (p5 && p10 && (p5.value / 5) > (p10.value / 10)) {
+        al.classList.remove("hidden");
+        al.innerHTML = `<strong>Alerta de coerência de pace:</strong> O teu PR de 5 km (${secToTime(p5.value)} • <strong>${formatPaceSec(p5.value/5)}</strong>) está mais lento que o teu ritmo de 10 km (${secToTime(p10.value)} • <strong>${formatPaceSec(p10.value/10)}</strong>). Recomenda-se re-testar os 5 km (incluído na <strong>S1</strong>).`;
+      } else al.classList.add("hidden");
+
+      document.getElementById("prs-grid").innerHTML = state.prDefs.map(d => {
+        const b = getBestPr(d.id);
+        const val = b ? (d.unit === "time" ? secToTime(b.value) : `${d.prefix || ""}${b.value} ${d.unit}`) : "—";
+        const sub = (b && d.unit === "time" && d.km) ? formatPaceSec(b.value / d.km) : (d.meta || (b?.date || ""));
+        return `<button onclick="openAddPrModal('${d.id}')" class="card-surface p-3.5 text-left hover:border-hyrox/60 transition-colors">
+          <div class="text-[10px] font-semibold text-[#94a3b8]">${esc(d.name)}</div>
+          <div class="text-xl font-black text-white tabular-nums mt-1">${val}</div>
+          <div class="text-[10px] text-aero font-medium">${esc(sub)}</div>
+        </button>`;
+      }).join("");
+      renderSimulator();
+    }
+
+    function openAddPrModal(pre = "run_5k") {
+      openModal(`
+        <div class="p-5 border-b border-elevated flex justify-between items-center"><h3 class="font-extrabold text-white text-lg">Atualizar PR</h3><button onclick="closeModal()" class="text-[#94a3b8] text-2xl">&times;</button></div>
+        <form onsubmit="savePr(event)" class="p-5 space-y-3 text-xs">
+          <select id="pr-id" class="w-full bg-elevated rounded-lg px-3 py-2 text-white">${state.prDefs.map(d => `<option value="${d.id}" ${d.id===pre?"selected":""}>${esc(d.name)}</option>`).join("")}</select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="pr-val" required placeholder="MM:SS ou kg" class="bg-elevated rounded-lg px-3 py-2 text-white tabular-nums" />
+            <input id="pr-date" type="date" value="${new Date().toISOString().slice(0,10)}" class="bg-elevated rounded-lg px-3 py-2 text-white" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-hyrox text-bg font-extrabold">Guardar & Recalcular Paces</button>
+        </form>
+      `, "sm:max-w-md");
+    }
+    function savePr(e) {
+      e.preventDefault();
+      const id = document.getElementById("pr-id").value;
+      const def = state.prDefs.find(d => d.id === id);
+      const raw = document.getElementById("pr-val").value.trim();
+      const val = def.unit === "time" ? parseTime(raw) : parseFloat(raw.replace(",", "."));
+      if (val === null || isNaN(val)) { showToast("Valor inválido", { type: "err" }); return; }
+      state.prLogs.push({ id: uid("pr"), prId: id, value: val, date: document.getElementById("pr-date").value });
+      saveState(); closeModal(); renderPrsTab(); showToast("PR atualizado e paces recalculados ✓");
+    }
+
+    function applySimPreset(mode) {
+      state.simulator = mode === "target"
+        ? { runRox: 2700, ski: 275, push: 180, pull: 300, bbj: 235, row: 280, fc: 130, lunges: 295, wb: 345 }
+        : { runRox: 2760, ski: 275, push: 180, pull: 315, bbj: 240, row: 285, fc: 130, lunges: 295, wb: 345 };
+      saveState(); renderSimulator();
+    }
+
+    function renderSimulator() {
+      const s = state.simulator;
+      const fields = [{ key: "runRox", label: "Corrida + Roxzone", min: 2200, max: 3400 }, ...STATIONS.map(m => ({ key: m.key, label: m.label, min: 70, max: 540 }))];
+      document.getElementById("sim-sliders").innerHTML = fields.map(f => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs"><span class="${(f.key==="pull"||f.key==="wb")?"text-warn font-bold":"text-white"}">${f.label}</span><span class="font-bold text-hyrox tabular-nums">${secToTime(s[f.key])}</span></div>
+          <input type="range" min="${f.min}" max="${f.max}" value="${s[f.key]}" oninput="state.simulator['${f.key}']=Number(this.value);saveState();updateSimSummary();" class="w-full hx-slider" />
+        </div>
+      `).join("");
+      updateSimSummary();
+    }
+
+    function updateSimSummary() {
+      const s = state.simulator;
+      const st = STATIONS.reduce((a, m) => a + (s[m.key] || 0), 0);
+      const tot = s.runRox + st;
+      const dTarget = tot - 4800, dLdn = tot - 4307;
+      document.getElementById("sim-total").textContent = secToTime(tot, true);
+      const de = document.getElementById("sim-delta");
+      de.textContent = (dTarget <= 0 ? "" : "+") + secToTime(dTarget);
+      de.className = `text-xl sm:text-2xl font-black tabular-nums mt-0.5 ${dTarget <= 0 ? "text-ok" : (dTarget <= 120 ? "text-warn" : "text-danger")}`;
+      document.getElementById("sim-vs-ldn").textContent = (dLdn <= 0 ? "" : "+") + secToTime(dLdn);
+      document.getElementById("sim-stations").textContent = secToTime(st);
+
+      const c = document.getElementById("chart-sim-donut");
+      if (c) {
+        if (charts.donut) charts.donut.destroy();
+        charts.donut = new Chart(c, {
+          type: "doughnut",
+          data: { labels: ["Corrida + Roxzone", "8 Estações"], datasets: [{ data: [s.runRox, st], backgroundColor: ["#38bdf8", "#facc15"], borderWidth: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, cutout: "68%", plugins: { legend: { position: "bottom", labels: { color: "#94a3b8", font: { size: 10 } } } } }
+        });
+      }
+    }
+
+    // ==================== 4. HISTÓRICO & BACKUP ====================
+    function renderHistory() {
+      const q = (document.getElementById("history-search")?.value || "").toLowerCase();
+      const f = document.getElementById("history-filter").value;
+      const items = state.history.filter(h => (f === "Todos" || h.type === f) && (`${h.title} ${h.notes}`.toLowerCase().includes(q)));
+      document.getElementById("history-items").innerHTML = items.length ? items.map(h => `
+        <div class="elevated-surface p-3.5 flex items-start justify-between gap-3 text-xs">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded bg-hyrox/15 text-hyrox font-bold text-[10px] uppercase">${esc(h.type)}</span><span class="text-[#94a3b8] tabular-nums">${h.date || "s/ data"}</span></div>
+            <div class="font-bold text-white text-sm truncate">${esc(h.title)}</div>
+            ${h.notes ? `<div class="text-[#94a3b8]">${esc(h.notes)}</div>` : ""}
+          </div>
+          <button onclick="state.history=state.history.filter(x=>x.id!=='${h.id}');saveState();renderHistory();" class="text-[#94a3b8] hover:text-danger text-base leading-none shrink-0">×</button>
+        </div>
+      `).join("") : `<div class="text-xs text-[#94a3b8] py-6 text-center">Nenhum registo encontrado.</div>`;
+    }
+
+    function openAddHistoryModal() {
+      openModal(`
+        <div class="p-5 border-b border-elevated flex justify-between items-center"><h3 class="font-extrabold text-white text-lg">Registar Treino Manual</h3><button onclick="closeModal()" class="text-[#94a3b8] text-2xl">&times;</button></div>
+        <form onsubmit="saveManualHistory(event)" class="p-5 space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="mh-date" type="date" value="${new Date().toISOString().slice(0,10)}" class="bg-elevated rounded-lg px-3 py-2 text-white" />
+            <select id="mh-type" class="bg-elevated rounded-lg px-3 py-2 text-white"><option>Ginásio</option><option>Corrida</option><option>TRIB3</option><option>Kickboxing</option><option>Simulação</option></select>
+          </div>
+          <input id="mh-title" required placeholder="Título do treino" class="w-full bg-elevated rounded-lg px-3 py-2 text-white" />
+          <textarea id="mh-notes" rows="2" placeholder="Cargas, tempos ou notas..." class="w-full bg-elevated rounded-lg px-3 py-2 text-white"></textarea>
+          <button type="submit" class="w-full py-3 rounded-xl bg-hyrox text-bg font-extrabold">Guardar no Histórico</button>
+        </form>
+      `, "sm:max-w-md");
+    }
+    function saveManualHistory(e) {
+      e.preventDefault();
+      state.history.unshift({ id: uid("h"), date: document.getElementById("mh-date").value, type: document.getElementById("mh-type").value, title: document.getElementById("mh-title").value.trim(), notes: document.getElementById("mh-notes").value.trim() });
+      saveState(); closeModal(); renderHistory(); showToast("Registo guardado ✓");
+    }
+
+    let pendingImport = [];
+    function loadRawFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById("raw-import-input").value = r.result; }; r.readAsText(f); }
+    function previewRawImport() {
+      const raw = document.getElementById("raw-import-input").value.trim();
+      if (!raw) return showToast("Cola algum texto primeiro", { type: "err" });
+      pendingImport = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const dm = line.match(/(\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4})/);
+        const date = dm ? (dm[1].includes("/") ? dm[1].split("/").reverse().join("-") : dm[1]) : new Date().toISOString().slice(0, 10);
+        return { id: uid("imp"), date, type: "Importado", title: line.slice(0, 75), notes: line };
+      });
+      const box = document.getElementById("raw-preview-box");
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="text-xs text-white font-semibold">${pendingImport.length} linhas detetadas</div>
+        <button onclick="confirmRawImport()" class="px-4 py-2 rounded-lg bg-ok text-bg font-bold text-xs">Confirmar Importação</button>`;
+    }
+    function confirmRawImport() {
+      state.history = [...pendingImport, ...state.history]; pendingImport = [];
+      document.getElementById("raw-import-input").value = "";
+      document.getElementById("raw-preview-box").classList.add("hidden");
+      saveState(); renderHistory(); showToast("Histórico importado ✓");
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = "hyrox-pro-lab-v7-backup.json"; a.click(); URL.revokeObjectURL(url);
+      showToast("Backup JSON exportado ✓");
+    }
+    function importJsonBackup(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = mergeState(JSON.parse(r.result), getDefaultState()); saveState(); switchTab(activeTab); showToast("Backup restaurado ✓"); } catch { showToast("JSON inválido", { type: "err" }); } };
+      r.readAsText(f);
+    }
+    function confirmFactoryReset(step) {
+      if (step === 1) {
+        openModal(`<div class="p-5 space-y-4"><h3 class="font-extrabold text-white text-lg">Repor dados de fábrica?</h3><p class="text-xs text-[#94a3b8]">Isto apaga todas as personalizações locais.</p><div class="flex gap-2"><button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-elevated text-xs font-semibold text-white">Cancelar</button><button onclick="confirmFactoryReset(2)" class="flex-1 py-2.5 rounded-xl bg-danger text-xs font-bold text-white">Sim, tenho a certeza</button></div></div>`, "sm:max-w-sm");
+      } else {
+        state = getDefaultState(); saveState(); closeModal(); switchTab("plan"); showToast("Dados repostos ✓");
+      }
+    }
+
+    function openSettingsModal() {
+      openModal(`
+        <div class="p-5 border-b border-elevated flex justify-between items-center"><h3 class="font-extrabold text-white text-lg">Definições</h3><button onclick="closeModal()" class="text-[#94a3b8] text-2xl">&times;</button></div>
+        <form onsubmit="saveSettings(event)" class="p-5 space-y-4 text-xs">
+          <div><label class="block text-[#94a3b8] mb-1">Data do HYROX Pro Single (Março 2027)</label><input type="date" id="set-march" value="${state.settings.marchDate}" class="w-full bg-elevated rounded-lg px-3 py-2 text-white tabular-nums" /></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-hyrox text-bg font-extrabold">Guardar & Recalcular Semanas</button>
+        </form>
+      `, "sm:max-w-md");
+    }
+    function saveSettings(e) {
+      e.preventDefault();
+      state.settings.marchDate = document.getElementById("set-march").value || "2027-03-13";
+      const mr = state.races.find(r => r.id === "race_march"); if (mr) mr.date = state.settings.marchDate;
+      saveState(); closeModal(); switchTab(activeTab); showToast("Definições guardadas ✓");
+    }
+
+    switchTab("plan");
+  </script>
+</body>
+</html>
